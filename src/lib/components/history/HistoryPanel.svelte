@@ -25,43 +25,49 @@
   let query = $state("");
   let deleting = $state.raw<SavedReceipt | null>(null);
   let deleteOpen = $state(false);
-
-  /** Newest first (U15), with a heading whenever the month changes. */
-  const groups = $derived.by(() => {
-    const result: MonthGroup[] = [];
-    const runs: Record<string, number> = {};
-    for (const entry of editor.history) {
-      if (!matchesQuery(entry, query)) continue;
-      const month = entry.date.slice(0, 7);
-      const last = result.at(-1);
-      if (last?.month === month) {
-        last.entries.push(entry);
-        continue;
-      }
-      // A month can come back further down (the list follows save order), so count its runs.
-      const run = runs[month] ?? 0;
-      runs[month] = run + 1;
-      result.push({ key: `${month}#${run}`, month, entries: [entry] });
-    }
-    return result;
-  });
+  /** The receipt to delete is open in the form with unsaved edits, which the delete throws away. */
+  let deleteDiscards = $state(false);
 
   /** Only a deleted row closes up; rows a search hides just go. */
   let removedId = $state<string | null>(null);
 
+  /** Newest first (U15), with a heading whenever the month changes. */
+  const groups = $derived.by(() => {
+    const result: MonthGroup[] = [];
+    for (const entry of editor.history) {
+      if (!matchesQuery(entry, query)) continue;
+      const month = entry.date.slice(0, 7);
+      const last = result.at(-1);
+      if (last?.month !== month) {
+        // A month can come back further down (the list follows save order), so a group is
+        // keyed by its first row; a row being deleted hands the key on to the next one.
+        result.push({ key: entry.id, month, entries: [entry] });
+        continue;
+      }
+      last.entries.push(entry);
+      if (last.key === removedId) last.key = entry.id;
+    }
+    return result;
+  });
+
   function askDelete(entry: SavedReceipt): void {
     deleting = entry;
+    deleteDiscards = entry.id === editor.editingId && editor.dirty;
     deleteOpen = true;
   }
 
   async function confirmDelete(): Promise<void> {
+    // A second click while the dialog closes must not delete again.
+    if (!deleteOpen || !deleting) return;
     deleteOpen = false;
-    if (!deleting) return;
     const { id } = deleting;
     // The row must know it is collapsing before it leaves the list.
     removedId = id;
     await tick();
     app.deleteReceipt(id);
+    // The outro has read its options by now; a later removal of this id is not a delete.
+    await tick();
+    removedId = null;
   }
 </script>
 
@@ -188,6 +194,9 @@
     </div>
   {/if}
   <p class="mt-3">{text.deleteBody}</p>
+  {#if deleteDiscards}
+    <p class="mt-2 font-semibold text-ink">{text.deleteDiscards}</p>
+  {/if}
   {#snippet actions()}
     <button type="button" class="btn-quiet" onclick={() => (deleteOpen = false)}>
       {t.ui.cancel}

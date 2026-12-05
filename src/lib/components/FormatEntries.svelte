@@ -4,25 +4,30 @@
   import { t } from "$lib/i18n";
   import MenuEntry from "./overlay/MenuEntry.svelte";
 
-  let { onPick }: { onPick: (format: ExportFormat) => void } = $props();
+  interface Props {
+    onPick: (format: ExportFormat) => void;
+    /** Wraps the format name, for a menu where downloading is one action of several. */
+    label?: (format: string) => string;
+    hints?: boolean;
+  }
+
+  let { onPick, label = (format) => format, hints = true }: Props = $props();
 
   const menu = t.ui.downloadMenu;
+  const FORMATS = [
+    { format: "png", icon: Image },
+    { format: "pdf", icon: FileText },
+  ] as const;
 </script>
 
 <!-- The two file types of an Unduh menu (K6); same entries in the form and in Riwayat. -->
-<MenuEntry
-  icon={Image}
-  label={menu.png.label}
-  hint={menu.png.hint}
-  onSelect={() => {
-    onPick("png");
-  }}
-/>
-<MenuEntry
-  icon={FileText}
-  label={menu.pdf.label}
-  hint={menu.pdf.hint}
-  onSelect={() => {
-    onPick("pdf");
-  }}
-/>
+{#each FORMATS as { format, icon } (format)}
+  <MenuEntry
+    {icon}
+    label={label(menu[format].label)}
+    hint={hints ? menu[format].hint : undefined}
+    onSelect={() => {
+      onPick(format);
+    }}
+  />
+{/each}

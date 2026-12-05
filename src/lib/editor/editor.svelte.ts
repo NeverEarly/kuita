@@ -9,7 +9,7 @@ import {
   type ReceiptData,
   type TemplateId,
 } from "$lib/templates";
-import { todayIso, yearMonth } from "./dates";
+import { todayIso, dateParts } from "./dates";
 import type { BackupFile, MergeResult } from "$lib/export/backup-file";
 import { mergeReceipts } from "$lib/export/backup-file";
 import { editedCode, formatNumber, nextSequence, numberCode } from "./numbering";
@@ -289,7 +289,7 @@ class Editor {
   inputNumber(value: string): void {
     this.form.number = value;
     if (!this.numberAuto) return;
-    const { year, month } = yearMonth(this.form.date);
+    const { year, month } = dateParts(this.form.date);
     const code = editedCode(value, this.sequence, year, month);
     if (code === null) this.numberAuto = false;
     this.#pendingCode = code;
@@ -380,7 +380,7 @@ class Editor {
       this.#raiseCounter(Number(year), sequence);
     }
     for (const entry of result.history) {
-      if (entry.sequence !== null) this.#raiseCounter(yearMonth(entry.date).year, entry.sequence);
+      if (entry.sequence !== null) this.#raiseCounter(dateParts(entry.date).year, entry.sequence);
     }
     if (this.code === t.receipt.defaultCode && file.code) this.code = file.code;
 
@@ -420,7 +420,7 @@ class Editor {
       this.history = [entry, ...this.history];
       this.editingId = entry.id;
     }
-    if (this.numberAuto) this.#raiseCounter(yearMonth(this.form.date).year, this.sequence);
+    if (this.numberAuto) this.#raiseCounter(dateParts(this.form.date).year, this.sequence);
     this.#markClean();
     return !existing;
   }
@@ -431,11 +431,11 @@ class Editor {
 
   #recomputeNumber(): void {
     if (!this.numberAuto || !this.form.date) return;
-    const { year, month } = yearMonth(this.form.date);
+    const { year, month } = dateParts(this.form.date);
     const entry = this.editing;
     // K11.4: an opened automatic receipt keeps its sequence unless its year changes.
     const keep =
-      entry?.numberAuto && entry.sequence !== null && yearMonth(entry.date).year === year
+      entry?.numberAuto && entry.sequence !== null && dateParts(entry.date).year === year
         ? entry.sequence
         : null;
     if (keep !== null) {

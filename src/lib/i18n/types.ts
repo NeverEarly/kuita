@@ -22,6 +22,8 @@ export interface Locale {
   formatShortDate: (isoDate: string) => string;
   /** Month heading in the history list, e.g. Desember 2026. */
   formatMonth: (isoDate: string) => string;
+  /** Day of the month in the history list, e.g. 5. */
+  formatDay: (isoDate: string) => string;
   /** Short weekday name of an ISO yyyy-mm-dd date. */
   weekdayShort: (isoDate: string) => string;
   /** Spelled-out amount for the "Terbilang" row; amount must be a whole number above 0. */
@@ -147,6 +149,8 @@ export interface Locale {
       toForm: string;
       deleteTitle: string;
       deleteBody: string;
+      /** Added when the receipt being deleted is open in the form with unsaved edits. */
+      deleteDiscards: string;
       deleted: string;
     };
 

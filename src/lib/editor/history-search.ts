@@ -19,6 +19,7 @@ export function matchesQuery(entry: Searchable, query: string): boolean {
   if ([entry.from, entry.number, entry.purpose].some((v) => v.toLowerCase().includes(text))) {
     return true;
   }
-  const digits = text.replace(/\D/g, "");
+  // Amounts are whole rupiah, so decimals such as ",00" are dropped before taking the digits.
+  const digits = text.replace(/,\d{0,2}$/, "").replace(/\D/g, "");
   return AMOUNT_QUERY.test(text) && digits !== "" && String(entry.amount).includes(digits);
 }

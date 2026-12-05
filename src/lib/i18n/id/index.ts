@@ -1,3 +1,4 @@
+import { dateParts } from "$lib/editor/dates";
 import type { Locale } from "../types";
 import { amountInWords } from "./amount-in-words";
 
@@ -32,12 +33,6 @@ const MONTHS_SHORT = [
 ];
 const WEEKDAYS_SHORT = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
-/** Parts of an ISO yyyy-mm-dd date; the month is 1-12. */
-function dateParts(isoDate: string): { year: number; month: number; day: number } {
-  const [year = 0, month = 1, day = 1] = isoDate.split("-").map(Number);
-  return { year, month, day };
-}
-
 const CURRENCY = "Rp";
 
 const amountFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
@@ -60,6 +55,7 @@ export const id: Locale = {
     const { year, month } = dateParts(isoDate);
     return `${MONTHS[month - 1] ?? ""} ${year}`;
   },
+  formatDay: (isoDate) => String(dateParts(isoDate).day),
   weekdayShort: (isoDate) => {
     const { year, month, day } = dateParts(isoDate);
     return WEEKDAYS_SHORT[new Date(year, month - 1, day).getDay()] ?? "";
@@ -219,6 +215,8 @@ export const id: Locale = {
       toForm: "Ke form",
       deleteTitle: "Hapus kuitansi ini?",
       deleteBody: "Kuitansi dihapus dari riwayat dan tidak bisa dikembalikan.",
+      deleteDiscards:
+        "Kuitansi ini sedang dibuka di form. Perubahan yang belum disimpan ikut hilang.",
       deleted: "Kuitansi dihapus",
     },
 

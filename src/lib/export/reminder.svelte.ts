@@ -48,6 +48,15 @@ class ExportReminder {
     return this.newSinceExport % REMIND_EVERY === 0;
   }
 
+  /** Takes a deleted receipt back out of the count when it was saved after the last export. */
+  forget(createdAt: number): void {
+    if (this.newSinceExport === 0) return;
+    if (this.lastExportAt !== null && createdAt <= this.lastExportAt) return;
+    this.newSinceExport--;
+    // Keeps "Nanti" within the count, so the banner returns once the count reaches a batch again.
+    this.#dismissedAt = Math.min(this.#dismissedAt, this.newSinceExport);
+  }
+
   dismiss(): void {
     this.#dismissedAt = this.newSinceExport;
   }

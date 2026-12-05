@@ -66,21 +66,22 @@ class AppState {
 
   /** Opens a saved receipt in the form; the tab stays on Riwayat (K8, K11.12). */
   openReceipt(id: string): void {
-    if (id === editor.editingId) return;
+    if (id === editor.editingId) {
+      this.#offerForm();
+      return;
+    }
     this.confirmDiscard(() => {
       editor.open(id);
-      const number = editor.editing?.number;
-      if (!phone.current || number === undefined) return;
-      // On HP the form is out of sight, so offer the way there.
-      toasts.show(t.ui.history.opened(number), FileText, {
-        actions: [{ label: t.ui.history.toForm, onClick: () => (this.tab = "form") }],
-      });
+      this.#offerForm();
     });
   }
 
   /** Called after the user confirmed the delete (U17). */
   deleteReceipt(id: string): void {
+    const entry = editor.history.find((saved) => saved.id === id);
+    if (!entry) return;
     editor.remove(id);
+    reminder.forget(entry.createdAt);
     toasts.show(t.ui.history.deleted, Trash);
   }
 
@@ -164,6 +165,15 @@ class AppState {
           },
         },
       ],
+    });
+  }
+
+  /** On HP the form is out of sight, so offer the way to the open receipt. */
+  #offerForm(): void {
+    const number = editor.editing?.number;
+    if (!phone.current || number === undefined) return;
+    toasts.show(t.ui.history.opened(number), FileText, {
+      actions: [{ label: t.ui.history.toForm, onClick: () => (this.tab = "form") }],
     });
   }
 

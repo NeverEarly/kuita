@@ -27,6 +27,12 @@ describe("matchesQuery", () => {
     expect(matchesQuery(entry, "3.000.000")).toBe(false);
   });
 
+  it("ignores rupiah decimals in an amount query", () => {
+    expect(matchesQuery(entry, "Rp 2.500.000,00")).toBe(true);
+    expect(matchesQuery(entry, "2.500.000,")).toBe(true);
+    expect(matchesQuery(entry, "2,500")).toBe(true);
+  });
+
   it("does not read text with letters as an amount", () => {
     expect(matchesQuery(entry, "kos 25")).toBe(false);
   });

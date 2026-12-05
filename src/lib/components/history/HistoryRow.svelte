@@ -1,11 +1,11 @@
 <script lang="ts">
-  import { Download, Ellipsis, FileText, Image, Trash } from "@lucide/svelte";
+  import { Download, Ellipsis, Trash } from "@lucide/svelte";
   import { DropdownMenu } from "bits-ui";
   import type { SavedReceipt } from "$lib/editor/editor.svelte";
   import type { ExportFormat } from "$lib/export/download-receipt";
   import { t } from "$lib/i18n";
   import FormatEntries from "../FormatEntries.svelte";
-  import { phone } from "../media.svelte";
+  import { phone, touch } from "../media.svelte";
   import { collapse } from "../motion";
   import MenuEntry from "../overlay/MenuEntry.svelte";
   import ResponsiveMenu from "../overlay/ResponsiveMenu.svelte";
@@ -27,7 +27,8 @@
   const download = t.ui.downloadMenu;
   /** PC: the hover actions stay out while their format menu is open. */
   let formatsOpen = $state(false);
-  const day = $derived(Number(entry.date.slice(8, 10)));
+  /** Without hover (HP, or a tablet in the PC layout) the actions sit in a menu instead. */
+  const menuActions = $derived(phone.current || touch.current);
 </script>
 
 <!-- data-collapsing keeps `collapsing` read by the template, so the outro sees its new value. -->
@@ -38,13 +39,16 @@
 >
   <button
     type="button"
-    class="flex w-full items-center gap-3 rounded-lg py-1.5 pr-2 pl-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-accent/40 hp:pr-10"
+    class={[
+      "flex w-full items-center gap-3 rounded-lg py-1.5 pl-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-accent/40",
+      menuActions ? "pr-10" : "pr-2",
+    ]}
     aria-current={current || undefined}
     onclick={onOpen}
   >
     <span class="flex w-9 shrink-0 flex-col items-center leading-none" aria-hidden="true">
       <span class={["text-[17px] font-semibold tabular-nums", current && "text-accent-text"]}>
-        {day}
+        {t.formatDay(entry.date)}
       </span>
       <span class={["mt-1 text-[11px]", current ? "text-accent-text" : "text-muted"]}>
         {t.weekdayShort(entry.date)}
@@ -57,7 +61,8 @@
         <!-- PC: the row actions take this spot on hover or keyboard focus. -->
         <span
           class={[
-            "shrink-0 text-sm font-semibold tabular-nums pc:group-hover:invisible pc:group-has-focus-visible:invisible",
+            "shrink-0 text-sm font-semibold tabular-nums",
+            !menuActions && "group-hover:invisible group-has-focus-visible:invisible",
             formatsOpen && "invisible",
           ]}
         >
@@ -74,7 +79,7 @@
     {#if current}<span class="sr-only">{text.openNow}</span>{/if}
   </button>
 
-  {#if phone.current}
+  {#if menuActions}
     <ResponsiveMenu title={entry.number}>
       {#snippet trigger(props)}
         <button
@@ -86,20 +91,7 @@
           <Ellipsis class="size-4" aria-hidden="true" />
         </button>
       {/snippet}
-      <MenuEntry
-        icon={Image}
-        label={download.asFormat(download.png.label)}
-        onSelect={() => {
-          onDownload("png");
-        }}
-      />
-      <MenuEntry
-        icon={FileText}
-        label={download.asFormat(download.pdf.label)}
-        onSelect={() => {
-          onDownload("pdf");
-        }}
-      />
+      <FormatEntries onPick={onDownload} label={download.asFormat} hints={false} />
       <DropdownMenu.Separator class="mx-2.5 my-1 h-px bg-line" />
       <MenuEntry icon={Trash} label={text.delete} danger onSelect={onDelete} />
     </ResponsiveMenu>
