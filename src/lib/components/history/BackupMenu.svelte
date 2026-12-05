@@ -53,7 +53,7 @@
     <button
       {...props}
       type="button"
-      class="btn-quiet relative w-9 shrink-0 px-0"
+      class="btn-quiet relative w-9 shrink-0 px-0 pc:size-8"
       title={text.buttonHint}
       aria-label={text.title}
     >

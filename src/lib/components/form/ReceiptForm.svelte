@@ -52,7 +52,7 @@
 </script>
 
 <form
-  class="flex flex-col gap-3 px-5 pt-2 pb-5 hp:px-4 hp:pt-1 hp:pb-4"
+  class="flex flex-col gap-2 px-4 pt-1.5 pb-4 hp:pt-1 hp:pb-3"
   autocomplete="off"
   novalidate
   onsubmit={(event) => {
@@ -67,7 +67,7 @@
       <span>{t.ui.editing(editor.editing.number)}</span>
     </div>
   {/if}
-  <div class="grid grid-cols-[1fr_1.35fr] gap-3">
+  <div class="grid grid-cols-[1fr_1.35fr] gap-2">
     <TextField key="title" maxlength={LIMITS.title} class="font-semibold tracking-wide" />
     <NumberField />
   </div>
@@ -83,12 +83,12 @@
     <textarea
       id={fieldId("purpose")}
       rows="2"
-      class="field h-auto resize-none py-2 leading-snug"
+      class="field-area"
       maxlength={LIMITS.purpose}
       bind:value={editor.form.purpose}
       aria-invalid={editor.showInvalid("purpose")}></textarea>
   </label>
-  <div class="grid grid-cols-2 gap-3">
+  <div class="grid grid-cols-2 gap-2">
     <TextField key="city" maxlength={LIMITS.city} />
     <DateField />
   </div>
@@ -108,7 +108,7 @@
       }}
     />
   </div>
-  <p class="flex items-center gap-1.5 pt-1 text-xs text-muted">
+  <p class="flex items-center gap-1.5 text-xs text-muted">
     <Lock class="size-3.5 shrink-0" aria-hidden="true" />{t.ui.privacy}
   </p>
 </form>

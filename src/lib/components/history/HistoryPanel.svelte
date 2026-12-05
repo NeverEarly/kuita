@@ -52,7 +52,7 @@
 {/snippet}
 
 <div class="flex h-full flex-col">
-  <div class="flex shrink-0 flex-col gap-2 px-5 pt-2 pb-2 hp:px-4 hp:pt-1">
+  <div class="flex shrink-0 flex-col gap-2 px-4 pt-1.5 pb-2 hp:pt-1">
     <div class="flex gap-2">
       <label class="relative block min-w-0 flex-1">
         <span class="sr-only">{text.searchLabel}</span>
@@ -102,7 +102,7 @@
 
   <div class="min-h-0 flex-1">
     <ScrollArea>
-      <div class="px-3 pb-4 hp:px-2">
+      <div class="px-2 pb-4">
         {#if editor.history.length === 0}
           {@render emptyState(RotateCcwClock, text.emptyTitle, text.emptyBody)}
         {:else if groups.length === 0}
@@ -112,8 +112,8 @@
             <section>
               <h3
                 class={[
-                  "px-2.5 pb-1 text-[11.5px] font-semibold text-subtle",
-                  index ? "pt-3" : "pt-1",
+                  "px-2.5 pb-0.5 text-[11.5px] font-semibold text-subtle",
+                  index ? "pt-2" : "pt-1",
                 ]}
               >
                 {t.formatMonth(group.month)}

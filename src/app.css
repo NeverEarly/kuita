@@ -70,14 +70,21 @@
 @custom-variant pc (@media (width >= 760px));
 @custom-variant narrow (@media (760px <= width < 1080px));
 
-@utility field {
-  @apply h-9 w-full rounded-lg border border-line bg-field px-3 text-sm text-ink transition-colors outline-none placeholder:text-subtle hover:border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/20;
+/* Form controls are 32px on PC to keep the left panel compact; HP keeps 36px touch targets. */
+@utility field-base {
+  @apply w-full rounded-lg border border-line bg-field px-3 text-sm text-ink transition-colors outline-none placeholder:text-subtle hover:border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/20 pc:text-[13.5px];
   &[aria-invalid="true"] {
     @apply border-danger ring-3 ring-danger/15;
   }
 }
+@utility field {
+  @apply h-9 field-base pc:h-8;
+}
+@utility field-area {
+  @apply field-base resize-none py-2 leading-snug pc:py-1.5;
+}
 @utility label {
-  @apply mb-1 block text-[12.5px] font-medium text-muted;
+  @apply mb-0.5 block text-[12px] leading-4 font-medium text-muted;
 }
 @utility btn {
   @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-45;
@@ -99,7 +106,7 @@
 }
 /* Compact button inside a list row (signature and stamp). */
 @utility btn-row {
-  @apply btn-quiet h-8 gap-1 px-2 text-[13px];
+  @apply btn-quiet h-7 gap-1 px-2 text-[13px];
 }
 @utility btn-icon {
   @apply inline-flex size-8 items-center justify-center rounded-md text-subtle transition-colors outline-none hover:bg-well hover:text-ink focus-visible:ring-3 focus-visible:ring-accent/40;

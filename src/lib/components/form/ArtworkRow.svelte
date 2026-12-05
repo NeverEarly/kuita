@@ -25,20 +25,18 @@
   const thumbView = $derived(kind === "signature" ? "-145 -75 290 150" : "-100 -95 200 190");
 </script>
 
-<div class="flex items-center gap-2.5 px-2.5 py-2.5">
+<div class="flex items-center gap-2 px-2 py-1.5">
   {#if artwork}
     <span
-      class="flex h-11 w-14 shrink-0 items-center justify-center rounded-md border border-line bg-field px-1"
+      class="flex h-9 w-12 shrink-0 items-center justify-center rounded-md border border-line bg-field px-1"
     >
-      <svg viewBox={thumbView} class="h-10 w-full" aria-hidden="true">
+      <svg viewBox={thumbView} class="h-8 w-full" aria-hidden="true">
         <ArtworkLayer {artwork} placement={NO_OFFSET} cx={0} cy={0} />
       </svg>
     </span>
   {:else}
-    <span
-      class="flex h-11 w-14 shrink-0 items-center justify-center rounded-md bg-well text-subtle"
-    >
-      <KindIcon class="size-5" aria-hidden="true" />
+    <span class="flex h-9 w-12 shrink-0 items-center justify-center rounded-md bg-well text-subtle">
+      <KindIcon class="size-4" aria-hidden="true" />
     </span>
   {/if}
 

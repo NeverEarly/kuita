@@ -23,7 +23,7 @@
 <li class={["group relative rounded-lg", current ? "bg-accent-soft" : "hover:bg-well"]}>
   <button
     type="button"
-    class="flex w-full items-center gap-3 rounded-lg py-2 pr-2 pl-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-accent/40 hp:pr-10"
+    class="flex w-full items-center gap-3 rounded-lg py-1.5 pr-2 pl-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-accent/40 hp:pr-10"
     aria-current={current || undefined}
     onclick={onOpen}
   >
