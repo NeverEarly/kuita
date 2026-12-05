@@ -68,6 +68,10 @@ export const id: Locale = {
       unsavedHint: "Draf aman di perangkat ini, tetapi belum masuk riwayat.",
       saved: "Tersimpan",
     },
+    storage: {
+      unavailable: "Penyimpanan perangkat tidak tersedia. Data hilang saat halaman ditutup.",
+      writeFailed: "Gagal menyimpan ke perangkat. Ruang penyimpanan mungkin penuh.",
+    },
     editing: (number) => `Mengedit ${number}`,
 
     fields: {

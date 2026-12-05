@@ -54,6 +54,7 @@ export interface Locale {
       preview: string;
     };
     status: { unsaved: string; unsavedHint: string; saved: string };
+    storage: { unavailable: string; writeFailed: string };
     editing: (number: string) => string;
 
     fields: Record<RequiredField | ArtworkKind, string>;

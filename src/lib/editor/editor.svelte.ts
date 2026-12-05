@@ -63,6 +63,37 @@ export interface SavedReceipt extends FormValues {
   updatedAt: number;
 }
 
+/** Choices that outlast one receipt and are kept between visits. */
+export interface EditorSettings {
+  code: string;
+  counters: Record<number, number>;
+  templateId: TemplateId;
+  colors: Record<TemplateId, ColorId>;
+}
+
+/** What unsaved changes are measured against (K11.3). */
+interface Baseline {
+  text: string;
+  signature: Artwork | null;
+  stamp: Artwork | null;
+}
+
+/** The receipt being edited, kept so a reload does not lose it (U8). */
+export interface EditorDraft {
+  form: FormValues;
+  numberAuto: boolean;
+  editingId: string | null;
+  signature: Artwork | null;
+  signaturePlacement: Placement;
+  stamp: Artwork | null;
+  stampPlacement: Placement;
+  /**
+   * Shares its artwork objects with the fields above. IndexedDB keeps shared references
+   * within one record, so unchanged artwork still compares equal by identity after a reload.
+   */
+  baseline: Baseline;
+}
+
 /** A code change made in the number field, so the UI can offer to undo it. */
 export interface CodeChange {
   code: string;
@@ -107,11 +138,7 @@ class Editor {
 
   /** Code typed in the number field, applied when the field is committed. */
   #pendingCode: string | null = null;
-  #baseline = $state.raw({
-    text: "",
-    signature: null as Artwork | null,
-    stamp: null as Artwork | null,
-  });
+  #baseline = $state.raw<Baseline>({ text: "", signature: null, stamp: null });
 
   readonly template = $derived(templateById[this.templateId]);
   readonly color = $derived(this.colors[this.templateId]);
@@ -141,6 +168,62 @@ class Editor {
 
   constructor() {
     this.reset();
+  }
+
+  /**
+   * Loads what an earlier visit kept. A draft without changes is dropped for a fresh receipt,
+   * so the date is today and the number follows receipts saved since.
+   */
+  restore(saved: {
+    history: SavedReceipt[];
+    settings: EditorSettings | undefined;
+    draft: EditorDraft | undefined;
+  }): void {
+    const { settings, draft } = saved;
+    this.history = saved.history.toSorted((a, b) => b.createdAt - a.createdAt);
+    if (settings) {
+      this.code = settings.code;
+      this.counters = settings.counters;
+      this.templateId = settings.templateId;
+      this.colors = settings.colors;
+    }
+    if (draft) {
+      this.form = draft.form;
+      this.numberAuto = draft.numberAuto;
+      // The receipt may have been deleted in another tab.
+      this.editingId = this.history.some((entry) => entry.id === draft.editingId)
+        ? draft.editingId
+        : null;
+      this.signature = draft.signature;
+      this.signaturePlacement = draft.signaturePlacement;
+      this.stamp = draft.stamp;
+      this.stampPlacement = draft.stampPlacement;
+      this.#baseline = draft.baseline;
+      this.#recomputeNumber();
+    }
+    if (!draft || (!this.dirty && !this.editingId)) this.reset();
+  }
+
+  toSettings(): EditorSettings {
+    return {
+      code: this.code,
+      counters: $state.snapshot(this.counters),
+      templateId: this.templateId,
+      colors: $state.snapshot(this.colors),
+    };
+  }
+
+  toDraft(): EditorDraft {
+    return {
+      form: $state.snapshot(this.form),
+      numberAuto: this.numberAuto,
+      editingId: this.editingId,
+      signature: this.signature,
+      signaturePlacement: this.signaturePlacement,
+      stamp: this.stamp,
+      stampPlacement: this.stampPlacement,
+      baseline: this.#baseline,
+    };
   }
 
   /** Clears the receipt for the next one (K6); city, receiver, and artwork stay. */
