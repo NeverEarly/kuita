@@ -98,6 +98,11 @@ describe("mergeReceipts", () => {
     expect([result.added, result.updated, result.skipped]).toEqual([0, 0, 1]);
   });
 
+  it("skips the same content saved again later", () => {
+    const result = mergeReceipts([receipt()], [receipt({ updatedAt: 2000 })]);
+    expect([result.added, result.updated, result.skipped]).toEqual([0, 0, 1]);
+  });
+
   it("keeps whichever version was changed last", () => {
     const local = [receipt({ id: "a", from: "Lama", updatedAt: 2000 })];
     const newer = mergeReceipts(local, [receipt({ id: "a", from: "Baru", updatedAt: 3000 })]);

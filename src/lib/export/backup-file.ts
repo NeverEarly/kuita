@@ -90,7 +90,7 @@ export function mergeReceipts(
     const current = byId.get(entry.id);
     if (!current) {
       added++;
-    } else if (entry.updatedAt > current.updatedAt && canonical(entry) !== canonical(current)) {
+    } else if (entry.updatedAt > current.updatedAt && content(entry) !== content(current)) {
       replaced.add(entry.id);
     } else {
       skipped++;
@@ -102,9 +102,12 @@ export function mergeReceipts(
   return { history, added, updated: replaced.size, skipped, replaced };
 }
 
-/** JSON with object keys sorted, so equal content compares equal whatever the key order. */
-function canonical(value: unknown): string {
-  return JSON.stringify(value, (_key, inner: unknown) =>
+/**
+ * A receipt without its change time, as JSON with object keys sorted, so equal content compares
+ * equal whatever the key order. Saving again without edits moves only the change time.
+ */
+function content(receipt: SavedReceipt): string {
+  return JSON.stringify({ ...receipt, updatedAt: 0 }, (_key, inner: unknown) =>
     isRecord(inner) ? Object.fromEntries(Object.entries(inner).sort(byKey)) : inner,
   );
 }
