@@ -14,6 +14,7 @@ import type { PrintableReceipt } from "$lib/export/receipt-svg";
 import { reminder } from "$lib/export/reminder.svelte";
 import { saveFile } from "$lib/export/save-file";
 import { t, type RequiredField } from "$lib/i18n";
+import { installHint } from "$lib/pwa/install-hint.svelte";
 import { templates } from "$lib/templates";
 import { phone, reducedMotion } from "./media.svelte";
 import { toasts } from "./overlay/toasts.svelte";
@@ -148,7 +149,9 @@ class AppState {
   #store(announce = true): void {
     const isNew = editor.save();
     if (announce) toasts.show(t.ui.saved, Check);
-    if (!isNew || !reminder.countNewReceipt()) return;
+    if (!isNew) return;
+    installHint.offer();
+    if (!reminder.countNewReceipt()) return;
     const text = t.ui.backup;
     toasts.show(text.reminder(reminder.newSinceExport), Archive, {
       sticky: true,

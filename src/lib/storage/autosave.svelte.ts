@@ -1,5 +1,6 @@
 import { editor, type EditorDraft } from "$lib/editor/editor.svelte";
 import { reminder } from "$lib/export/reminder.svelte";
+import { installHint } from "$lib/pwa/install-hint.svelte";
 import { Database } from "./db";
 import { diffHistory } from "./history-diff";
 
@@ -10,20 +11,22 @@ export type StorageProblem = "unavailable" | "writeFailed";
 
 /**
  * Loads what earlier visits saved into the editor, then keeps history, settings, the draft,
- * and the export reminder saved as they change. Without IndexedDB the app still works, in memory only.
+ * the export reminder, and the install hint saved as they change. Without IndexedDB the app still works, in memory only.
  */
 export async function startStorage(report: (problem: StorageProblem) => void): Promise<void> {
   let db: Database;
   try {
     db = await Database.open();
-    const [history, settings, draft, reminderRecord] = await Promise.all([
+    const [history, settings, draft, reminderRecord, installHintShown] = await Promise.all([
       db.getReceipts(),
       db.getState("settings"),
       db.getState("draft"),
       db.getState("reminder"),
+      db.getState("installHint"),
     ]);
     editor.restore({ history, settings, draft });
     reminder.restore(reminderRecord);
+    installHint.shown = installHintShown ?? false;
   } catch (error) {
     console.error(error);
     report("unavailable");
@@ -62,6 +65,10 @@ export async function startStorage(report: (problem: StorageProblem) => void): P
 
     $effect(() => {
       write(db.setState("reminder", reminder.toRecord()));
+    });
+
+    $effect(() => {
+      write(db.setState("installHint", installHint.shown));
     });
 
     let stored = editor.history;

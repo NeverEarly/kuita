@@ -65,6 +65,8 @@ export interface Locale {
     };
     status: { unsaved: string; unsavedHint: string; saved: string };
     storage: { unavailable: string; writeFailed: string };
+    install: { hint: string; iosHint: string; later: string; install: string; ok: string };
+    update: { available: string; later: string; reload: string };
     editing: (number: string) => string;
 
     fields: Record<RequiredField | ArtworkKind, string>;

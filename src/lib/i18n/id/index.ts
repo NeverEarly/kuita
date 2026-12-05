@@ -110,6 +110,18 @@ export const id: Locale = {
       unavailable: "Penyimpanan perangkat tidak tersedia. Data hilang saat halaman ditutup.",
       writeFailed: "Gagal menyimpan ke perangkat. Ruang penyimpanan mungkin penuh.",
     },
+    install: {
+      hint: "Pasang Kuita agar bisa dibuka tanpa internet dan riwayat lebih awet.",
+      iosHint: "Pasang Kuita di layar utama: Bagikan → Tambahkan ke Layar Utama.",
+      later: "Nanti",
+      install: "Pasang",
+      ok: "Oke",
+    },
+    update: {
+      available: "Versi baru Kuita tersedia.",
+      later: "Nanti",
+      reload: "Muat ulang",
+    },
     editing: (number) => `Mengedit ${number}`,
 
     fields: {

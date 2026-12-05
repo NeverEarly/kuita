@@ -4,8 +4,13 @@ import "./app.css";
 import App from "./App.svelte";
 import { toasts } from "$lib/components/overlay/toasts.svelte";
 import { t } from "$lib/i18n";
+import { installHint } from "$lib/pwa/install-hint.svelte";
+import { registerServiceWorker } from "$lib/pwa/updates";
 import { startStorage } from "$lib/storage/autosave.svelte";
 import { loadReceiptFonts } from "$lib/templates";
+
+installHint.listen();
+registerServiceWorker();
 
 const target = document.getElementById("app");
 if (!target) throw new Error("Missing #app element");
