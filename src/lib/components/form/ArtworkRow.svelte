@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Pen, Upload } from "@lucide/svelte";
+  import { Pen, Signature, Stamp, Trash, Upload } from "@lucide/svelte";
   import { editor } from "$lib/editor/editor.svelte";
   import { t, type ArtworkKind } from "$lib/i18n";
   import ArtworkLayer from "$lib/templates/ArtworkLayer.svelte";
@@ -20,37 +20,48 @@
   const label = $derived(t.ui.fields[kind]);
   const noun = $derived(text.nouns[kind]);
   const artwork = $derived(editor[kind]);
+  const KindIcon = $derived(kind === "signature" ? Signature : Stamp);
   // Fixed thumbnail window, so the thumbnail also shows how big the artwork is.
   const thumbView = $derived(kind === "signature" ? "-145 -75 290 150" : "-100 -95 200 190");
 </script>
 
-{#if !artwork}
-  <div class="label flex items-baseline justify-between">
-    {label}<span class="text-[11.5px] font-normal text-subtle">{t.ui.optional}</span>
+<div class="flex items-center gap-2.5 px-2.5 py-2.5">
+  {#if artwork}
+    <span
+      class="flex h-11 w-14 shrink-0 items-center justify-center rounded-md border border-line bg-field px-1"
+    >
+      <svg viewBox={thumbView} class="h-10 w-full" aria-hidden="true">
+        <ArtworkLayer {artwork} placement={NO_OFFSET} cx={0} cy={0} />
+      </svg>
+    </span>
+  {:else}
+    <span
+      class="flex h-11 w-14 shrink-0 items-center justify-center rounded-md bg-well text-subtle"
+    >
+      <KindIcon class="size-5" aria-hidden="true" />
+    </span>
+  {/if}
+
+  <div class="min-w-0 flex-1">
+    <p class="truncate text-[13px] font-semibold">{label}</p>
+    <p class="truncate text-[11.5px] text-muted">{artwork ? text.placed : t.ui.optional}</p>
   </div>
-  <div
-    class="flex h-[104px] flex-col items-center justify-center gap-2 rounded-lg border border-line bg-field hp:h-[96px]"
-  >
-    <span class="text-xs text-muted">{text.none}</span>
-    <div class="flex gap-1.5">
+
+  <div class="flex shrink-0 items-center gap-1.5">
+    {#if !artwork}
       {#if onDraw}
-        <button type="button" class="btn-mini" onclick={onDraw}>
+        <button type="button" class="btn-row" onclick={onDraw}>
           <Pen class="size-3.5" aria-hidden="true" />{text.draw}
         </button>
       {/if}
-      <button type="button" class="btn-mini" onclick={onUpload}>
+      <button type="button" class="btn-row" onclick={onUpload}>
         <Upload class="size-3.5" aria-hidden="true" />{text.upload}
       </button>
-    </div>
-  </div>
-{:else}
-  <div class="label flex items-baseline justify-between">
-    {label}
-    <span class="flex gap-2.5 text-[11.5px]">
+    {:else}
       {#if onDraw}
         <ResponsiveMenu title={text.replaceLabel(noun)}>
           {#snippet trigger(props)}
-            <button {...props} type="button" class="link" aria-label={text.replaceLabel(noun)}>
+            <button {...props} type="button" class="btn-row" aria-label={text.replaceLabel(noun)}>
               {text.replace}
             </button>
           {/snippet}
@@ -58,27 +69,26 @@
           <MenuEntry icon={Upload} label={text.upload} hint={text.uploadHint} onSelect={onUpload} />
         </ResponsiveMenu>
       {:else}
-        <button type="button" class="link" aria-label={text.replaceLabel(noun)} onclick={onUpload}>
+        <button
+          type="button"
+          class="btn-row"
+          aria-label={text.replaceLabel(noun)}
+          onclick={onUpload}
+        >
           {text.replace}
         </button>
       {/if}
       <button
         type="button"
-        class="font-semibold text-muted outline-none hover:text-danger hover:underline focus-visible:underline"
+        class="btn-icon hover:bg-danger-soft hover:text-danger"
         aria-label={text.removeLabel(noun)}
+        title={text.removeLabel(noun)}
         onclick={() => {
           editor.setArtwork(kind, null);
         }}
       >
-        {text.remove}
+        <Trash class="size-4" aria-hidden="true" />
       </button>
-    </span>
+    {/if}
   </div>
-  <div
-    class="flex h-[104px] items-center justify-center rounded-lg border border-line bg-field px-3 hp:h-[96px]"
-  >
-    <svg viewBox={thumbView} class="h-[80px] w-full" aria-hidden="true">
-      <ArtworkLayer {artwork} placement={NO_OFFSET} cx={0} cy={0} />
-    </svg>
-  </div>
-{/if}
+</div>

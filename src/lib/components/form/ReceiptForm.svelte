@@ -5,7 +5,7 @@
   import { fieldId } from "../app.svelte";
   import { toasts } from "../overlay/toasts.svelte";
   import AmountField from "./AmountField.svelte";
-  import ArtworkTile from "./ArtworkTile.svelte";
+  import ArtworkRow from "./ArtworkRow.svelte";
   import BackgroundRemovalDialog from "./BackgroundRemovalDialog.svelte";
   import DateField from "./DateField.svelte";
   import NumberField from "./NumberField.svelte";
@@ -93,24 +93,20 @@
     <DateField />
   </div>
   <TextField key="receiver" maxlength={LIMITS.receiver} />
-  <div class="grid grid-cols-2 gap-3">
-    <div>
-      <ArtworkTile
-        kind="signature"
-        onDraw={() => (drawing = true)}
-        onUpload={() => {
-          pickImage("signature");
-        }}
-      />
-    </div>
-    <div>
-      <ArtworkTile
-        kind="stamp"
-        onUpload={() => {
-          pickImage("stamp");
-        }}
-      />
-    </div>
+  <div class="divide-y divide-line rounded-lg border border-line">
+    <ArtworkRow
+      kind="signature"
+      onDraw={() => (drawing = true)}
+      onUpload={() => {
+        pickImage("signature");
+      }}
+    />
+    <ArtworkRow
+      kind="stamp"
+      onUpload={() => {
+        pickImage("stamp");
+      }}
+    />
   </div>
   <p class="flex items-center gap-1.5 pt-1 text-xs text-muted">
     <Lock class="size-3.5 shrink-0" aria-hidden="true" />{t.ui.privacy}

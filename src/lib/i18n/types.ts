@@ -83,7 +83,8 @@ export interface Locale {
     date: { choose: string; previousMonth: string; nextMonth: string; today: string };
 
     artwork: {
-      none: string;
+      /** Shown under the name once the artwork is set. */
+      placed: string;
       draw: string;
       drawHint: string;
       upload: string;

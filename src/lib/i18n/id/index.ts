@@ -123,7 +123,7 @@ export const id: Locale = {
       signature: "Tanda tangan",
       stamp: "Stempel",
     },
-    optional: "opsional",
+    optional: "Opsional",
     purposeCount: (length, max) => `${length}/${max}`,
 
     number: {
@@ -145,7 +145,7 @@ export const id: Locale = {
     },
 
     artwork: {
-      none: "Belum ada",
+      placed: "Geser di pratinjau",
       draw: "Gambar",
       drawHint: "Pakai mouse atau jari",
       upload: "Upload",
