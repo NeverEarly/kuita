@@ -65,7 +65,7 @@
   );
 
   const cityDate = $derived([data.city, t.formatDate(data.date)].filter(Boolean).join(", "));
-  const cityDateSize = $derived(fitLine(cityDate, HAND_FONT, 34, 20, sign.maxWidth));
+  const cityDateSize = $derived(fitLine(cityDate, SERIF_FONT, L.labelSize, 20, sign.maxWidth));
   const nameSize = $derived(
     fitLine(data.receiver, HAND_FONT, 36, 22, sign.lineX2 - sign.lineX1 - 20),
   );
@@ -222,7 +222,18 @@
     )}
   {/if}
 
-  {@render hand(cityDate, sign.cx, sign.cityY, cityDateSize, "middle")}
+  {#if cityDate}
+    <text
+      x={sign.cx}
+      y={sign.cityY}
+      font-family={SERIF_FONT}
+      font-size={cityDateSize}
+      fill={palette.text}
+      text-anchor="middle"
+    >
+      {cityDate}
+    </text>
+  {/if}
   <text
     x={sign.cx}
     y={sign.roleY}
