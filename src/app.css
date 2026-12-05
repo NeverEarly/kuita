@@ -157,6 +157,17 @@
     @apply text-tab-on-text;
   }
 }
+/* A choosable card (Tampilan): the chosen one gets an accent border and soft ring. */
+@utility pick {
+  @apply press rounded-xl border border-line text-left outline-none hover:border-line-strong focus-visible:ring-3 focus-visible:ring-accent/40;
+  &[data-state="checked"] {
+    @apply border-accent ring-3 ring-accent/15;
+  }
+  /* Keyboard focus usually lands on the chosen card, so its ring must still show. */
+  &[data-state="checked"]:focus-visible {
+    @apply ring-accent/40;
+  }
+}
 @utility menu-item {
   @apply flex w-full cursor-default items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm text-ink outline-none select-none hover:bg-well data-disabled:pointer-events-none data-disabled:opacity-45 data-highlighted:bg-well;
 }

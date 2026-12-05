@@ -6,6 +6,7 @@
   import ReceiptForm from "$lib/components/form/ReceiptForm.svelte";
   import { phone } from "$lib/components/media.svelte";
   import HistoryPanel from "$lib/components/history/HistoryPanel.svelte";
+  import LookPanel from "$lib/components/look/LookPanel.svelte";
   import FlowDialogs from "$lib/components/overlay/FlowDialogs.svelte";
   import Toaster from "$lib/components/overlay/Toaster.svelte";
   import EditablePreview from "$lib/components/preview/EditablePreview.svelte";
@@ -78,8 +79,7 @@
       <Tabs.Content value="form" class={panel}>
         <ScrollArea><ReceiptForm /></ScrollArea>
       </Tabs.Content>
-      <!-- Tampilan is filled in the next stage. -->
-      <Tabs.Content value="look" class={panel} />
+      <Tabs.Content value="look" class={panel}><LookPanel /></Tabs.Content>
       <Tabs.Content value="history" class={panel}><HistoryPanel /></Tabs.Content>
     </aside>
 

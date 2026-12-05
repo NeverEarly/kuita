@@ -124,6 +124,8 @@ export interface Locale {
     unsaved: { title: string; body: string; discard: string; saveFirst: string };
     saved: string;
 
+    look: { templates: string; colors: string; colorCount: (count: number) => string };
+
     history: {
       searchLabel: string;
       searchPlaceholder: string;

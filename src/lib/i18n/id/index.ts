@@ -189,6 +189,8 @@ export const id: Locale = {
     },
     saved: "Kuitansi tersimpan",
 
+    look: { templates: "Template", colors: "Warna", colorCount: (count) => `${count} warna` },
+
     history: {
       searchLabel: "Cari kuitansi",
       searchPlaceholder: "Cari nama, nomor, keterangan, jumlah",
