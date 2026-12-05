@@ -8,7 +8,7 @@ Requires Node.js 22 or newer.
 
 ```sh
 npm install
-npm run dev      # dev server at http://localhost:5173/kuita/
+npm run dev      # dev server at http://localhost:5173/
 npm run build    # production build in dist/
 npm run check    # Svelte and TypeScript type check
 npm run lint     # ESLint and Prettier check

@@ -9,8 +9,8 @@ const packageOf = (id: string | null): string | undefined =>
   id?.match(/node_modules\/(?:@[^/]+\/)?([^/]+)/)?.[1];
 
 export default defineConfig({
-  // GitHub Pages serves the project site from /kuita/.
-  base: "/kuita/",
+  // Relative URLs, so one build works at any path: / on Vercel, /kuita/ on GitHub Pages.
+  base: "./",
   plugins: [
     tailwindcss(),
     svelte(),
@@ -20,7 +20,7 @@ export default defineConfig({
       injectRegister: false,
       // The icons already match the precache glob below.
       includeManifestIcons: false,
-      // U34: the favicon pack's manifest, renamed; icon paths resolve against the base.
+      // U34: the favicon pack's manifest, renamed; icon paths resolve against the manifest.
       manifest: {
         name: "Kuita",
         short_name: "Kuita",
