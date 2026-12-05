@@ -1,6 +1,10 @@
 /** Rounds to one decimal, which keeps generated path data short. */
 export const round1 = (n: number): number => Math.round(n * 10) / 10;
 
+/** Limits a value to the range from min to max. */
+export const clamp = (value: number, min: number, max: number): number =>
+  Math.min(max, Math.max(min, value));
+
 /** Deterministic pseudo-random generator (mulberry32), so patterns look the same on every render. */
 export function seededRandom(seed: number): () => number {
   let state = seed;

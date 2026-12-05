@@ -1,11 +1,9 @@
 import { ARTWORK_SCALE } from "$lib/artwork/limits";
+import { clamp } from "./math";
 import type { ArtworkAnchors, Placement, Point } from "./types";
 
 /** Artwork at the template's default spot and size. */
 export const NO_OFFSET: Placement = Object.freeze({ dx: 0, dy: 0, scale: 1 });
-
-const clamp = (value: number, min: number, max: number): number =>
-  Math.min(max, Math.max(min, value));
 
 /** Keeps the artwork centre inside the template's area and its scale within ARTWORK_SCALE. */
 export function clampPlacement(

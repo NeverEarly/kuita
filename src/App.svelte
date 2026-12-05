@@ -22,6 +22,9 @@
   const logo = `${import.meta.env.BASE_URL}logo.svg`;
   const toolbar = t.ui.toolbar;
 
+  /** Width over height of the receipt, so the PC preview can fit the window's height. */
+  const receiptRatio = $derived(editor.template.view.width / editor.template.view.height);
+
   /** The panel fades in on a tab switch, not on the first paint. */
   let switched = $state(false);
   const panel = $derived(["min-h-0 flex-1", switched && "animate-panel-in"]);
@@ -82,8 +85,13 @@
 
     {#if !phone.current}
       <main class="mr-3 mb-3 flex min-w-0 flex-1 flex-col rounded-2xl bg-well">
-        <div class="flex min-h-0 flex-1 items-center justify-center px-10 narrow:px-6">
-          <div class="w-full max-w-[860px]"><EditablePreview /></div>
+        <!-- A size container, so the receipt also shrinks to fit a short window. -->
+        <div
+          class="[container-type:size] flex min-h-0 flex-1 items-center justify-center px-10 py-6 narrow:px-6"
+        >
+          <div style:width="min(100%, 860px, {receiptRatio} * 100cqh)">
+            <EditablePreview />
+          </div>
         </div>
         <MoveHint class="shrink-0 px-6 pb-3" />
       </main>
