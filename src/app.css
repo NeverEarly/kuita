@@ -127,8 +127,14 @@
 @utility menu-item {
   @apply flex w-full cursor-default items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm text-ink outline-none select-none hover:bg-well data-disabled:pointer-events-none data-disabled:opacity-45 data-highlighted:bg-well;
 }
+/* Layers: scrim 30, sheets and menus 40, alert dialogs 50 (they can open over the
+   HP preview sheet), toasts 60. */
 @utility scrim {
   @apply fixed inset-0 z-30 bg-ink/40;
+}
+/* Scrim for alert dialogs: covers an open sheet too. */
+@utility scrim-alert {
+  @apply fixed inset-0 z-50 bg-ink/40;
 }
 /* Floating panel under a trigger (PC menus and pickers). */
 @utility popover-panel {

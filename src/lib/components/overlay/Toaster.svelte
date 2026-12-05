@@ -3,7 +3,7 @@
 </script>
 
 <div
-  class="pointer-events-none fixed inset-x-0 bottom-5 z-50 flex flex-col items-center gap-2 px-4 hp:bottom-[76px]"
+  class="pointer-events-none fixed inset-x-0 bottom-5 z-60 flex flex-col items-center gap-2 px-4 hp:bottom-[76px]"
   aria-live="polite"
 >
   {#each toasts.items as toast (toast.id)}

@@ -27,11 +27,11 @@
 <!-- Centred dialog on PC, bottom sheet on HP (K11.6: never a browser dialog). -->
 <Dialog.Root bind:open>
   <Dialog.Portal>
-    <Dialog.Overlay class="scrim" />
+    <Dialog.Overlay class="scrim-alert" />
     <Dialog.Content
       bind:ref={content}
       class={[
-        "fixed top-1/2 left-1/2 z-40 max-h-[calc(100dvh-48px)] w-[calc(100%-48px)] -translate-1/2 overflow-y-auto rounded-xl bg-bg p-5 shadow-[0_24px_60px_rgb(24_24_27/0.22)] outline-none",
+        "fixed top-1/2 left-1/2 z-50 max-h-[calc(100dvh-48px)] w-[calc(100%-48px)] -translate-1/2 overflow-y-auto rounded-xl bg-bg p-5 shadow-[0_24px_60px_rgb(24_24_27/0.22)] outline-none",
         "hp:top-auto hp:bottom-0 hp:left-0 hp:w-full hp:max-w-none hp:translate-0 hp:rounded-t-2xl hp:rounded-b-none hp:px-4 hp:pt-5 hp:pb-6",
         wide ? "max-w-[540px]" : "max-w-[400px]",
       ]}
