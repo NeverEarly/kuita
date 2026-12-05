@@ -123,6 +123,7 @@ export const id: Locale = {
       signature: "Tanda tangan",
       stamp: "Stempel",
     },
+    groups: { payment: "Pembayaran", receiver: "Penerima" },
     optional: "Opsional",
     purposeCount: (length, max) => `${length}/${max}`,
 

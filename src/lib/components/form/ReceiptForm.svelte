@@ -52,7 +52,7 @@
 </script>
 
 <form
-  class="flex flex-col gap-2 px-4 pt-1.5 pb-4 hp:pt-1 hp:pb-3"
+  class="flex flex-col gap-4 px-4 pt-1.5 pb-4 hp:pt-1 hp:pb-3"
   autocomplete="off"
   novalidate
   onsubmit={(event) => {
@@ -67,48 +67,55 @@
       <span>{t.ui.editing(editor.editing.number)}</span>
     </div>
   {/if}
-  <div class="grid grid-cols-[1fr_1.35fr] gap-2">
+  <!-- Groups follow the receipt: header, payment, then the signing block. -->
+  <section class="grid grid-cols-[1fr_1.35fr] gap-2">
     <TextField key="title" maxlength={LIMITS.title} class="font-semibold tracking-wide" />
     <NumberField />
-  </div>
-  <TextField key="from" maxlength={LIMITS.from} />
-  <AmountField />
-  <label>
-    <span class="label flex items-baseline justify-between">
-      {t.ui.fields.purpose}
-      <span class="text-[11.5px] font-normal text-subtle tabular-nums">
-        {t.ui.purposeCount(editor.form.purpose.length, LIMITS.purpose)}
+  </section>
+  <section class="flex flex-col gap-2" aria-labelledby="group-payment">
+    <h2 id="group-payment" class="group-head">{t.ui.groups.payment}</h2>
+    <TextField key="from" maxlength={LIMITS.from} />
+    <AmountField />
+    <label>
+      <span class="label flex items-baseline justify-between">
+        {t.ui.fields.purpose}
+        <span class="text-[11.5px] font-normal text-subtle tabular-nums">
+          {t.ui.purposeCount(editor.form.purpose.length, LIMITS.purpose)}
+        </span>
       </span>
-    </span>
-    <textarea
-      id={fieldId("purpose")}
-      rows="2"
-      class="field-area"
-      maxlength={LIMITS.purpose}
-      bind:value={editor.form.purpose}
-      aria-invalid={editor.showInvalid("purpose")}></textarea>
-  </label>
-  <div class="grid grid-cols-2 gap-2">
-    <TextField key="city" maxlength={LIMITS.city} />
-    <DateField />
-  </div>
-  <TextField key="receiver" maxlength={LIMITS.receiver} />
-  <div class="divide-y divide-line rounded-lg border border-line">
-    <ArtworkRow
-      kind="signature"
-      onDraw={() => (drawing = true)}
-      onUpload={() => {
-        pickImage("signature");
-      }}
-    />
-    <ArtworkRow
-      kind="stamp"
-      onUpload={() => {
-        pickImage("stamp");
-      }}
-    />
-  </div>
-  <p class="flex items-center gap-1.5 text-xs text-muted">
+      <textarea
+        id={fieldId("purpose")}
+        rows="2"
+        class="field-area"
+        maxlength={LIMITS.purpose}
+        bind:value={editor.form.purpose}
+        aria-invalid={editor.showInvalid("purpose")}></textarea>
+    </label>
+  </section>
+  <section class="flex flex-col gap-2" aria-labelledby="group-receiver">
+    <h2 id="group-receiver" class="group-head">{t.ui.groups.receiver}</h2>
+    <div class="grid grid-cols-2 gap-2">
+      <TextField key="city" maxlength={LIMITS.city} />
+      <DateField />
+    </div>
+    <TextField key="receiver" maxlength={LIMITS.receiver} />
+    <div class="divide-y divide-line rounded-lg border border-line">
+      <ArtworkRow
+        kind="signature"
+        onDraw={() => (drawing = true)}
+        onUpload={() => {
+          pickImage("signature");
+        }}
+      />
+      <ArtworkRow
+        kind="stamp"
+        onUpload={() => {
+          pickImage("stamp");
+        }}
+      />
+    </div>
+  </section>
+  <p class="-mt-2 flex items-center gap-1.5 text-xs text-muted">
     <Lock class="size-3.5 shrink-0" aria-hidden="true" />{t.ui.privacy}
   </p>
 </form>

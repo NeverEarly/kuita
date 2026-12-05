@@ -66,6 +66,8 @@ export interface Locale {
     editing: (number: string) => string;
 
     fields: Record<RequiredField | ArtworkKind, string>;
+    /** Headings over the form groups; the first group (title, number) has none. */
+    groups: { payment: string; receiver: string };
     optional: string;
     purposeCount: (length: number, max: number) => string;
 
