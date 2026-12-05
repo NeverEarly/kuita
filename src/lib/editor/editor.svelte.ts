@@ -1,0 +1,311 @@
+import { SvelteSet } from "svelte/reactivity";
+import { t, type ArtworkKind, type RequiredField } from "$lib/i18n";
+import {
+  NO_OFFSET,
+  templateById,
+  type Artwork,
+  type ColorId,
+  type Placement,
+  type ReceiptData,
+  type TemplateId,
+} from "$lib/templates";
+import { todayIso, yearMonth } from "./dates";
+import { editedCode, formatNumber, nextSequence } from "./numbering";
+
+/** Text limits approved with the template design (K11.8). */
+export const LIMITS = {
+  title: 24,
+  number: 30,
+  from: 70,
+  purpose: 120,
+  city: 30,
+  receiver: 40,
+  /** Whole rupiah (K11.1). */
+  amount: 999_999_999_999,
+} as const;
+
+export const REQUIRED_FIELDS: readonly RequiredField[] = [
+  "title",
+  "number",
+  "from",
+  "amount",
+  "purpose",
+  "city",
+  "date",
+  "receiver",
+];
+
+export interface FormValues {
+  title: string;
+  number: string;
+  from: string;
+  /** Whole rupiah; 0 means empty. */
+  amount: number;
+  purpose: string;
+  city: string;
+  /** ISO yyyy-mm-dd. */
+  date: string;
+  receiver: string;
+}
+
+export interface SavedReceipt extends FormValues {
+  id: string;
+  numberAuto: boolean;
+  /** Sequence of an automatic number; null for a manual one. */
+  sequence: number | null;
+  templateId: TemplateId;
+  colorId: ColorId;
+  signature: Artwork | null;
+  signaturePlacement: Placement;
+  stamp: Artwork | null;
+  stampPlacement: Placement;
+  createdAt: number;
+  updatedAt: number;
+}
+
+/** A code change made in the number field, so the UI can offer to undo it. */
+export interface CodeChange {
+  code: string;
+  previous: string;
+}
+
+/** State of the receipt being edited, plus the saved receipts it is numbered against. */
+class Editor {
+  form = $state<FormValues>({
+    title: "",
+    number: "",
+    from: "",
+    amount: 0,
+    purpose: "",
+    city: "",
+    date: "",
+    receiver: "",
+  });
+  numberAuto = $state(true);
+  /** Sequence of the current automatic number. */
+  sequence = $state(0);
+  /** Code segment for automatic numbers (K4). */
+  code = $state(t.receipt.defaultCode);
+  /** Highest saved automatic sequence per year. */
+  counters = $state<Record<number, number>>({});
+
+  templateId = $state<TemplateId>("classic");
+  /** Last colour per template (U13). */
+  colors = $state<Record<TemplateId, ColorId>>({ classic: "blue" });
+
+  signature = $state.raw<Artwork | null>(null);
+  stamp = $state.raw<Artwork | null>(null);
+  signaturePlacement = $state.raw<Placement>(NO_OFFSET);
+  stampPlacement = $state.raw<Placement>(NO_OFFSET);
+  /** Artwork chosen for moving in the preview. */
+  selectedArtwork = $state<ArtworkKind | null>(null);
+
+  editingId = $state<string | null>(null);
+  history = $state.raw<SavedReceipt[]>([]);
+  /** Fields flagged by the last failed validation. */
+  readonly invalid = new SvelteSet<RequiredField>();
+
+  /** Code typed in the number field, applied when the field is committed. */
+  #pendingCode: string | null = null;
+  #baseline = $state.raw({
+    text: "",
+    signature: null as Artwork | null,
+    stamp: null as Artwork | null,
+  });
+
+  readonly template = $derived(templateById[this.templateId]);
+  readonly color = $derived(this.colors[this.templateId]);
+  readonly editing = $derived(this.history.find((entry) => entry.id === this.editingId));
+
+  readonly data: ReceiptData = $derived({
+    ...this.form,
+    signature: this.signature,
+    signaturePlacement: this.signaturePlacement,
+    stamp: this.stamp,
+    stampPlacement: this.stampPlacement,
+  });
+
+  /** User changes not yet saved (K11.3). Artwork is compared by identity, not by its data URL. */
+  readonly dirty = $derived(
+    this.#snapshot() !== this.#baseline.text ||
+      this.signature !== this.#baseline.signature ||
+      this.stamp !== this.#baseline.stamp,
+  );
+
+  /** A manual number that another saved receipt already uses (U2). */
+  readonly duplicateNumber = $derived(
+    !this.numberAuto &&
+      this.form.number.trim() !== "" &&
+      this.#numberTaken(this.form.number.trim()),
+  );
+
+  constructor() {
+    this.reset();
+  }
+
+  /** Clears the receipt for the next one (K6); city, receiver, and artwork stay. */
+  reset(): void {
+    const last = this.history[0];
+    this.form = {
+      title: t.receipt.defaultTitle,
+      number: "",
+      from: "",
+      amount: 0,
+      purpose: "",
+      city: this.form.city || last?.city || "",
+      date: todayIso(),
+      receiver: this.form.receiver || last?.receiver || "",
+    };
+    this.numberAuto = true;
+    this.#pendingCode = null;
+    this.editingId = null;
+    this.invalid.clear();
+    this.selectedArtwork = null;
+    this.#recomputeNumber();
+    this.#markClean();
+  }
+
+  isMissing(field: RequiredField): boolean {
+    return field === "amount" ? this.form.amount <= 0 : this.form[field].trim() === "";
+  }
+
+  /** Flags empty required fields (U7) and returns them in form order. */
+  validate(): RequiredField[] {
+    const missing = REQUIRED_FIELDS.filter((field) => this.isMissing(field));
+    this.invalid.clear();
+    for (const field of missing) this.invalid.add(field);
+    return missing;
+  }
+
+  /** Red only while a flagged field is still empty. */
+  showInvalid(field: RequiredField): boolean {
+    return this.invalid.has(field) && this.isMissing(field);
+  }
+
+  setDate(isoDate: string): void {
+    this.form.date = isoDate;
+    this.#recomputeNumber(); // K4: month and year follow the date
+  }
+
+  /**
+   * Number field input (K4): editing only the code keeps the number automatic and the new
+   * code is applied on commit; any other edit makes this number manual.
+   */
+  inputNumber(value: string): void {
+    this.form.number = value;
+    if (!this.numberAuto) return;
+    const { year, month } = yearMonth(this.form.date);
+    const code = editedCode(value, this.sequence, year, month);
+    if (code === null) this.numberAuto = false;
+    this.#pendingCode = code;
+  }
+
+  /** Applies a code typed in the number field. An empty code keeps the old one. */
+  commitNumber(): CodeChange | null {
+    const code = this.#pendingCode;
+    this.#pendingCode = null;
+    if (!this.numberAuto || code === null) return null;
+    const previous = this.code;
+    const changed = code !== "" && code !== previous;
+    if (changed) this.code = code;
+    this.#recomputeNumber();
+    return changed ? { code, previous } : null;
+  }
+
+  /** "Hanya untuk ini": this number keeps the new code as a manual number; the old code returns. */
+  keepCodeForThisOnly(change: CodeChange): void {
+    this.code = change.previous;
+    this.numberAuto = false;
+  }
+
+  useAutoNumber(): void {
+    this.numberAuto = true;
+    this.#recomputeNumber();
+  }
+
+  setArtwork(kind: ArtworkKind, artwork: Artwork | null): void {
+    this[kind] = artwork;
+    this.setPlacement(kind, NO_OFFSET);
+    this.selectedArtwork = artwork ? kind : null;
+  }
+
+  placement(kind: ArtworkKind): Placement {
+    return kind === "signature" ? this.signaturePlacement : this.stampPlacement;
+  }
+
+  setPlacement(kind: ArtworkKind, placement: Placement): void {
+    if (kind === "signature") this.signaturePlacement = placement;
+    else this.stampPlacement = placement;
+  }
+
+  /** Saves into history; the same receipt keeps one history row (K11.2). Returns true when new. */
+  save(): boolean {
+    const now = Date.now();
+    const fields = {
+      ...$state.snapshot(this.form),
+      numberAuto: this.numberAuto,
+      sequence: this.numberAuto ? this.sequence : null,
+      templateId: this.templateId,
+      colorId: this.color,
+      signature: this.signature,
+      signaturePlacement: this.signaturePlacement,
+      stamp: this.stamp,
+      stampPlacement: this.stampPlacement,
+      updatedAt: now,
+    };
+    const existing = this.editing;
+    if (existing) {
+      this.history = this.history.map((entry) =>
+        entry.id === existing.id ? { ...existing, ...fields } : entry,
+      );
+    } else {
+      const entry: SavedReceipt = { id: crypto.randomUUID(), createdAt: now, ...fields };
+      this.history = [entry, ...this.history];
+      this.editingId = entry.id;
+    }
+    if (this.numberAuto) {
+      const { year } = yearMonth(this.form.date);
+      this.counters[year] = Math.max(this.counters[year] ?? 0, this.sequence);
+    }
+    this.#markClean();
+    return !existing;
+  }
+
+  #recomputeNumber(): void {
+    if (!this.numberAuto || !this.form.date) return;
+    const { year, month } = yearMonth(this.form.date);
+    const entry = this.editing;
+    // K11.4: an opened automatic receipt keeps its sequence unless its year changes.
+    const keep =
+      entry?.numberAuto && entry.sequence !== null && yearMonth(entry.date).year === year
+        ? entry.sequence
+        : null;
+    this.sequence =
+      keep ??
+      nextSequence(this.counters[year] ?? 0, (sequence) =>
+        this.#numberTaken(formatNumber(sequence, this.code, year, month)),
+      );
+    this.form.number = formatNumber(this.sequence, this.code, year, month);
+  }
+
+  #numberTaken(number: string): boolean {
+    return this.history.some((entry) => entry.id !== this.editingId && entry.number === number);
+  }
+
+  #snapshot(): string {
+    return JSON.stringify([
+      this.form,
+      this.numberAuto,
+      this.templateId,
+      this.color,
+      this.signaturePlacement,
+      this.stampPlacement,
+    ]);
+  }
+
+  #markClean(): void {
+    this.#baseline = { text: this.#snapshot(), signature: this.signature, stamp: this.stamp };
+  }
+}
+
+export const editor = new Editor();

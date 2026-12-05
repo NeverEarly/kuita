@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "overlayscrollbars/overlayscrollbars.css";
 
 @font-face {
   font-family: "Plus Jakarta Sans";
@@ -39,6 +40,8 @@
   --color-accent-hover: #6d28d9;
   --color-accent-text: #6d28d9;
   --color-accent-soft: #f3eeff;
+  /* Accent on dark surfaces such as toasts. */
+  --color-accent-light: #c4b5fd;
   --color-danger: #dc2626;
   --color-danger-soft: #fef2f2;
   --color-warn: #b45309;
@@ -53,4 +56,79 @@
    compiles to an invalid filter. */
 @utility paper-shadow {
   filter: drop-shadow(0 1px 1px rgb(24 24 27 / 0.1)) drop-shadow(0 10px 24px rgb(24 24 27 / 0.08));
+}
+
+@layer base {
+  body {
+    @apply bg-bg font-sans text-ink antialiased;
+  }
+}
+
+/* Phone layout below 760px; "narrow" PC widths drop toolbar labels. */
+@custom-variant hp (@media (width < 760px));
+@custom-variant narrow (@media (760px <= width < 1080px));
+
+@utility field {
+  @apply h-9 w-full rounded-lg border border-line bg-field px-3 text-sm text-ink transition-colors outline-none placeholder:text-subtle hover:border-line-strong focus:border-accent focus:ring-3 focus:ring-accent/20;
+  &[aria-invalid="true"] {
+    @apply border-danger ring-3 ring-danger/15;
+  }
+}
+@utility label {
+  @apply mb-1 block text-[12.5px] font-medium text-muted;
+}
+@utility btn {
+  @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-45;
+}
+@utility btn-quiet {
+  @apply btn border border-line bg-field text-ink hover:border-line-strong hover:bg-well;
+}
+@utility btn-main {
+  @apply btn bg-accent text-white hover:bg-accent-hover;
+}
+@utility btn-ghost {
+  @apply btn text-muted hover:bg-well hover:text-ink;
+}
+@utility btn-mini {
+  @apply inline-flex h-7 items-center gap-1 rounded-md border border-line bg-field px-2 text-xs font-semibold text-ink outline-none hover:border-line-strong hover:bg-well focus-visible:ring-3 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-45;
+}
+@utility btn-icon {
+  @apply inline-flex size-8 items-center justify-center rounded-md text-subtle transition-colors outline-none hover:bg-well hover:text-ink focus-visible:ring-3 focus-visible:ring-accent/40;
+}
+@utility link {
+  @apply font-semibold text-accent-text outline-none hover:underline focus-visible:underline;
+}
+@utility tab {
+  @apply h-8 rounded-md px-3 text-sm font-semibold text-muted transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-accent/40;
+  &[data-state="active"] {
+    @apply bg-tab-on text-tab-on-text shadow-tab;
+  }
+}
+@utility menu-item {
+  @apply flex w-full cursor-default items-center gap-3 rounded-lg px-2.5 py-2 text-left text-sm text-ink outline-none select-none hover:bg-well data-disabled:pointer-events-none data-disabled:opacity-45 data-highlighted:bg-well;
+}
+@utility scrim {
+  @apply fixed inset-0 z-30 bg-ink/40;
+}
+/* Floating panel under a trigger (PC menus and pickers). */
+@utility popover-panel {
+  @apply z-40 rounded-xl border border-line bg-bg p-1.5 shadow-[0_12px_32px_rgb(24_24_27/0.14)] outline-none;
+}
+/* The same content as a bottom sheet on HP. */
+@utility sheet-panel {
+  @apply fixed inset-x-0 bottom-0 z-40 rounded-t-2xl bg-bg px-3 pt-4 pb-6 outline-none;
+}
+@utility sheet-title {
+  @apply px-2.5 pb-2 text-[15px] font-bold;
+}
+
+/* Floating scrollbar thumb (PC only; touch devices keep their native overlay bars). */
+.os-theme-kuita {
+  --os-size: 10px;
+  --os-padding-perpendicular: 2px;
+  --os-padding-axis: 4px;
+  --os-handle-border-radius: 999px;
+  --os-handle-bg: rgb(24 24 27 / 0.28);
+  --os-handle-bg-hover: rgb(24 24 27 / 0.4);
+  --os-handle-bg-active: rgb(24 24 27 / 0.48);
 }

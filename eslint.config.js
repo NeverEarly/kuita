@@ -26,6 +26,11 @@ export default defineConfig(
     rules: {
       // Numbers in template literals are common in SVG path data and always stringify safely.
       "@typescript-eslint/restrict-template-expressions": ["error", { allowNumber: true }],
+      // `text || fallback` treats an empty field as missing, which is what form defaults need.
+      "@typescript-eslint/prefer-nullish-coalescing": [
+        "error",
+        { ignorePrimitives: { string: true } },
+      ],
     },
   },
   {

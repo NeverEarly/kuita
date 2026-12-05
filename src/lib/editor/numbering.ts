@@ -1,0 +1,41 @@
+/*
+ * Receipt numbers look like 023/KUI/XII/2026: sequence / code / Roman month / year (K4).
+ * Sequences restart every year, whatever the code (K11.4).
+ */
+
+const ROMAN_MONTHS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
+
+const romanMonth = (month: number): string => ROMAN_MONTHS[month - 1] ?? "";
+const padSequence = (sequence: number): string => String(sequence).padStart(3, "0");
+
+export function formatNumber(sequence: number, code: string, year: number, month: number): string {
+  return `${padSequence(sequence)}/${code}/${romanMonth(month)}/${year}`;
+}
+
+/**
+ * The next free sequence for a year: one above the highest saved one (deleted numbers are
+ * not reused, U1), skipping numbers that are already taken, for example typed by hand (U2).
+ */
+export function nextSequence(lastSequence: number, isTaken: (sequence: number) => boolean): number {
+  let sequence = lastSequence + 1;
+  while (isTaken(sequence)) sequence++;
+  return sequence;
+}
+
+/**
+ * When the typed number differs from the automatic one only in its code segment, returns that
+ * code (trimmed, possibly empty). Returns null for any other edit, which makes the number manual.
+ */
+export function editedCode(
+  typed: string,
+  sequence: number,
+  year: number,
+  month: number,
+): string | null {
+  const parts = typed.split("/").map((part) => part.trim());
+  if (parts.length !== 4) return null;
+  const [seq, code = "", roman, yearText] = parts;
+  const same =
+    seq === padSequence(sequence) && roman === romanMonth(month) && yearText === String(year);
+  return same ? code : null;
+}
