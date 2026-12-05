@@ -2,6 +2,8 @@
   "name": "kuita",
   "private": true,
   "version": "0.0.0",
+  "license": "MIT",
+  "author": "Aditya Eko Saputro",
   "type": "module",
   "scripts": {
     "dev": "vite",

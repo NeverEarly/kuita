@@ -33,3 +33,7 @@ Receipt templates use inline SVG attributes only (no Tailwind classes), so PNG a
 ## Fonts
 
 Plus Jakarta Sans (UI), Noto Serif and Kalam (receipt) are bundled under the SIL Open Font License; see `src/assets/fonts/OFL.txt`.
+
+## License
+
+MIT © Aditya Eko Saputro. See `LICENSE`.
