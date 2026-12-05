@@ -119,7 +119,7 @@
 />
 
 <div class="relative" bind:clientWidth={width}>
-  <div class="paper-shadow [&>svg]:block [&>svg]:h-auto [&>svg]:w-full">
+  <div class="receipt-fit paper-shadow">
     <editor.template.component data={editor.data} color={editor.color} />
   </div>
   <svg

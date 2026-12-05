@@ -35,6 +35,8 @@
   --color-tab-on-text: #18181b;
 
   --shadow-tab: 0 1px 2px rgb(24 24 27 / 0.12);
+  /* The hairline that shows a receipt's paper edge on the grey well. */
+  --drop-shadow-paper-edge: 0 1px 1px rgb(24 24 27 / 0.1);
 
   /* Motion: things arrive on a long ease-out and leave faster on an ease-in. */
   --ease-arrive: cubic-bezier(0.32, 0.72, 0, 1);
@@ -58,7 +60,16 @@
 /* Lifts the receipt off the canvas. A utility, because a two-part drop-shadow theme value
    compiles to an invalid filter. */
 @utility paper-shadow {
-  filter: drop-shadow(0 1px 1px rgb(24 24 27 / 0.1)) drop-shadow(0 10px 24px rgb(24 24 27 / 0.08));
+  filter: drop-shadow(var(--drop-shadow-paper-edge)) drop-shadow(0 10px 24px rgb(24 24 27 / 0.08));
+}
+
+/* Scales a receipt SVG to the width of its container. */
+@utility receipt-fit {
+  & > svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
 }
 
 @layer base {

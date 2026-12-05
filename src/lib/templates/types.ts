@@ -58,7 +58,8 @@ export interface ArtworkAnchors {
 
 export interface TemplateDefinition<Id extends string, ColorId extends string> {
   id: Id;
-  colors: readonly TemplateColor<ColorId>[];
+  /** At least one; the first is the default until the user picks another. */
+  colors: readonly [TemplateColor<ColorId>, ...TemplateColor<ColorId>[]];
   component: Component<ReceiptProps<ColorId>>;
   /** The SVG viewBox every colour of the template uses. */
   view: { x: number; y: number; width: number; height: number };

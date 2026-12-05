@@ -12,12 +12,11 @@
   let { template, color, data, class: className }: Props = $props();
 </script>
 
-<!-- A small receipt on the grey well, with a hairline shadow so the paper edge shows. -->
+<!-- A small receipt on the grey well, with a hairline shadow so the paper edge shows. Hidden
+     from screen readers: the sample text would otherwise become the option's name. -->
 <span
-  class={[
-    "block rounded-lg bg-well [&>svg]:block [&>svg]:h-auto [&>svg]:w-full [&>svg]:drop-shadow-[0_1px_1px_rgb(24_24_27/0.1)]",
-    className,
-  ]}
+  class={["receipt-fit block rounded-lg bg-well [&>svg]:drop-shadow-paper-edge", className]}
+  aria-hidden="true"
 >
   <template.component {data} {color} />
 </span>

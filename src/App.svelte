@@ -100,7 +100,7 @@
         class="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-lg border border-line bg-well pr-3 pl-1.5 text-left outline-none hover:border-line-strong focus-visible:ring-3 focus-visible:ring-accent/40"
         onclick={() => (app.previewOpen = true)}
       >
-        <span class="block w-[60px] shrink-0 [&>svg]:block [&>svg]:h-auto [&>svg]:w-full">
+        <span class="receipt-fit block w-[60px] shrink-0" aria-hidden="true">
           <editor.template.component data={editor.data} color={editor.color} />
         </span>
         <span class="text-[13px] font-semibold">{toolbar.preview}</span>

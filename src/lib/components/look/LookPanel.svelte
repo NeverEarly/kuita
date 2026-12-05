@@ -4,8 +4,9 @@
   import { editor } from "$lib/editor/editor.svelte";
   import { t } from "$lib/i18n";
   import { sampleReceipt, templates } from "$lib/templates";
+  import { app } from "../app.svelte";
   import { phone } from "../media.svelte";
-  import EditablePreview from "../preview/EditablePreview.svelte";
+  import PreviewWell from "../preview/PreviewWell.svelte";
   import ScrollArea from "../ScrollArea.svelte";
   import ReceiptThumb from "./ReceiptThumb.svelte";
 
@@ -40,9 +41,10 @@
 
 <ScrollArea>
   <div class="flex flex-col gap-4 px-4 pt-1.5 pb-4 hp:pt-1 hp:pb-3">
-    <!-- HP has no preview beside the panel, so the receipt sits on top (U14). -->
-    {#if phone.current}
-      <div class="rounded-2xl bg-well p-3"><EditablePreview /></div>
+    <!-- HP has no preview beside the panel, so the receipt sits on top (U14). Hidden tabs stay
+         mounted, so it renders only while this tab shows. -->
+    {#if phone.current && app.tab === "look"}
+      <PreviewWell />
     {/if}
 
     <section class="flex flex-col gap-2" aria-labelledby="look-templates">
@@ -62,7 +64,7 @@
             {#snippet children({ checked })}
               <ReceiptThumb
                 {template}
-                color={editor.colors[template.id]}
+                color={editor.colorFor(template.id)}
                 data={sample}
                 class="w-20 shrink-0 p-1"
               />

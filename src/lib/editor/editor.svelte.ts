@@ -70,7 +70,7 @@ export interface EditorSettings {
   code: string;
   counters: Record<number, number>;
   templateId: TemplateId;
-  colors: Record<TemplateId, ColorId>;
+  colors: Partial<Record<TemplateId, ColorId>>;
 }
 
 /** What unsaved changes are measured against (K11.3). */
@@ -123,8 +123,8 @@ class Editor {
   counters = $state<Record<number, number>>({});
 
   templateId = $state<TemplateId>("classic");
-  /** Last colour per template (U13). */
-  colors = $state<Record<TemplateId, ColorId>>({ classic: "blue" });
+  /** Last colour per template (U13); a template not picked yet has none. */
+  colors = $state<Partial<Record<TemplateId, ColorId>>>({});
 
   signature = $state.raw<Artwork | null>(null);
   stamp = $state.raw<Artwork | null>(null);
@@ -143,7 +143,7 @@ class Editor {
   #baseline = $state.raw<Baseline>({ text: "", signature: null, stamp: null });
 
   readonly template = $derived(templateById[this.templateId]);
-  readonly color = $derived(this.colors[this.templateId]);
+  readonly color = $derived(this.colorFor(this.templateId));
   readonly editing = $derived(this.history.find((entry) => entry.id === this.editingId));
 
   readonly data: ReceiptData = $derived({
@@ -170,6 +170,11 @@ class Editor {
 
   constructor() {
     this.reset();
+  }
+
+  /** The colour last picked for a template, or its first colour. */
+  colorFor(id: TemplateId): ColorId {
+    return this.colors[id] ?? templateById[id].colors[0].id;
   }
 
   /**

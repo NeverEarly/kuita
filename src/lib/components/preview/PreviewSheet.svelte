@@ -6,8 +6,7 @@
   import { app } from "../app.svelte";
   import DownloadMenu from "../DownloadMenu.svelte";
   import SaveStatus from "../SaveStatus.svelte";
-  import EditablePreview from "./EditablePreview.svelte";
-  import MoveHint from "./MoveHint.svelte";
+  import PreviewWell from "./PreviewWell.svelte";
 
   /** HP: the preview opens in a bottom sheet with the save and download buttons (U19). */
 </script>
@@ -32,10 +31,7 @@
           <X class="size-5" aria-hidden="true" />
         </Dialog.Close>
       </div>
-      <div class="mx-3 rounded-2xl bg-well px-3 pt-6 pb-3">
-        <EditablePreview />
-        <MoveHint class="pt-4 leading-snug" />
-      </div>
+      <PreviewWell class="mx-3" />
       <div class="flex items-center gap-2 p-3">
         <button type="button" class="btn-quiet h-11 flex-1" onclick={() => app.save()}>
           <Save class="size-[18px]" aria-hidden="true" />{t.ui.toolbar.save}
