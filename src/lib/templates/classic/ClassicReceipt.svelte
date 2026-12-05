@@ -67,7 +67,7 @@
   const cityDate = $derived([data.city, t.formatDate(data.date)].filter(Boolean).join(", "));
   const cityDateSize = $derived(fitLine(cityDate, SERIF_FONT, L.labelSize, 20, sign.maxWidth));
   const nameSize = $derived(
-    fitLine(data.receiver, HAND_FONT, 36, 22, sign.lineX2 - sign.lineX1 - 20),
+    fitLine(data.receiver, SERIF_FONT, L.labelSize, 20, sign.lineX2 - sign.lineX1 - 20),
   );
 </script>
 
@@ -89,6 +89,21 @@
 )}
   {#if text}
     <text {x} {y} font-family={HAND_FONT} font-size={size} fill={palette.ink} text-anchor={anchor}>
+      {text}
+    </text>
+  {/if}
+{/snippet}
+
+{#snippet signLine(text: string | undefined, y: number, size: number)}
+  {#if text}
+    <text
+      x={sign.cx}
+      {y}
+      font-family={SERIF_FONT}
+      font-size={size}
+      fill={palette.text}
+      text-anchor="middle"
+    >
       {text}
     </text>
   {/if}
@@ -222,18 +237,7 @@
     )}
   {/if}
 
-  {#if cityDate}
-    <text
-      x={sign.cx}
-      y={sign.cityY}
-      font-family={SERIF_FONT}
-      font-size={cityDateSize}
-      fill={palette.text}
-      text-anchor="middle"
-    >
-      {cityDate}
-    </text>
-  {/if}
+  {@render signLine(cityDate, sign.cityY, cityDateSize)}
   <text
     x={sign.cx}
     y={sign.roleY}
@@ -269,7 +273,7 @@
     stroke={palette.text}
     stroke-width="2"
   />
-  {@render hand(data.receiver, sign.cx, sign.nameY, nameSize, "middle")}
+  {@render signLine(data.receiver, sign.nameY, nameSize)}
   <text
     x={sign.cx}
     y={sign.captionY}
