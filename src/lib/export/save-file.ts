@@ -5,8 +5,9 @@ export function saveFile(blob: Blob, name: string): void {
   link.href = url;
   link.download = name;
   link.click();
-  // Some browsers start reading the URL only after click() returns.
+  // Some browsers read the URL only after click() returns; iOS Safari waits until the user
+  // confirms its download prompt. 40 s is the delay FileSaver.js settled on.
   setTimeout(() => {
     URL.revokeObjectURL(url);
-  }, 1000);
+  }, 40_000);
 }

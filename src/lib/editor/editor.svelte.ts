@@ -386,6 +386,10 @@ class Editor {
 
   /** Saves into history; the same receipt keeps one history row (K11.2). Returns true when new. */
   save(): boolean {
+    const existing = this.editing;
+    // An unchanged receipt keeps its updatedAt, so it cannot win a backup merge over a
+    // newer edit made on another device.
+    if (existing && !this.dirty) return false;
     const now = Date.now();
     const fields = {
       ...$state.snapshot(this.form),
@@ -399,7 +403,6 @@ class Editor {
       stampPlacement: this.stampPlacement,
       updatedAt: now,
     };
-    const existing = this.editing;
     if (existing) {
       this.history = this.history.map((entry) =>
         entry.id === existing.id ? { ...existing, ...fields } : entry,

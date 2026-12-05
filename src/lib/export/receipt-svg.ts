@@ -31,8 +31,8 @@ export async function withReceiptSvg<T>(
     target: host,
     props: { data: receipt, color: receipt.colorId },
   });
-  flushSync();
   try {
+    flushSync();
     const svg = host.querySelector("svg");
     if (!svg) throw new Error(`Template ${receipt.templateId} rendered no SVG`);
     return await use(svg, template.view);

@@ -59,12 +59,14 @@ class AppState {
   async download(format: ExportFormat): Promise<void> {
     this.#store(false);
     const saved = editor.editing;
-    if (saved) await this.#export(saved, format, t.ui.downloadMenu.savedAndDone);
+    const { savedAndDone, savedButFailed } = t.ui.downloadMenu;
+    if (saved) await this.#export(saved, format, savedAndDone, savedButFailed);
   }
 
   /** Unduh on a history row: the saved receipt as it is, the form stays untouched (K8). */
   async downloadSaved(entry: SavedReceipt, format: ExportFormat): Promise<void> {
-    await this.#export(entry, format, t.ui.downloadMenu.done);
+    const { done, failed } = t.ui.downloadMenu;
+    await this.#export(entry, format, done, failed);
   }
 
   /** Opens a saved receipt in the form; the tab stays on Riwayat (K8, K11.12). */
@@ -178,15 +180,15 @@ class AppState {
     receipt: PrintableReceipt,
     format: ExportFormat,
     doneText: (format: string) => string,
+    failedText: (format: string) => string,
   ): Promise<void> {
-    const text = t.ui.downloadMenu;
-    const label = text[format].label;
+    const label = t.ui.downloadMenu[format].label;
     try {
       await downloadReceipt(receipt, format);
       toasts.show(doneText(label), Download);
     } catch (error) {
       console.error(error);
-      toasts.show(text.failed(label), CircleAlert);
+      toasts.show(failedText(label), CircleAlert);
     }
   }
 

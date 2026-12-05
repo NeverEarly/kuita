@@ -1,10 +1,21 @@
-import { measureText } from "$lib/templates/text-fit";
+import { measureText, textWidth } from "$lib/templates/text-fit";
 import { receiptFontsBase64 } from "./font-data";
 import { SVG_NS, type ViewBox } from "./receipt-svg";
 
 /** Millimetres per receipt unit; 1752 x 862 units give a 210 x 103.3 mm page (K11.8). */
 const MM_PER_UNIT = 210 / 1752;
-const graphemes = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+/** Made on the first PDF, not at start-up: browsers without Intl.Segmenter must still load the app. */
+let graphemes: Intl.Segmenter | null | undefined;
+
+/** Splits into user-perceived characters; code points where Intl.Segmenter is missing. */
+function splitGraphemes(text: string): string[] {
+  graphemes ??=
+    typeof Intl.Segmenter === "function"
+      ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+      : null;
+  return graphemes ? Array.from(graphemes.segment(text), (part) => part.segment) : Array.from(text);
+}
 
 /**
  * Builds a one-page PDF the size of the design (K7). jsPDF and svg2pdf.js load on the
@@ -18,7 +29,9 @@ export async function svgToPdf(svg: SVGSVGElement, view: ViewBox): Promise<Blob>
   ]);
   const width = view.width * MM_PER_UNIT;
   const height = view.height * MM_PER_UNIT;
-  const pdf = new jsPDF({ unit: "mm", format: [width, height], orientation: "landscape" });
+  // jsPDF swaps the format's sides to match the orientation, so it must follow the design.
+  const orientation = width >= height ? "landscape" : "portrait";
+  const pdf = new jsPDF({ unit: "mm", format: [width, height], orientation });
   for (const { font, data } of fonts) {
     const file = `${font.family}-${font.weight}.ttf`;
     pdf.addFileToVFS(file, data);
@@ -62,9 +75,8 @@ function forSvg2pdf(svg: SVGSVGElement): SVGSVGElement {
  * A run never starts with a space, since svg2pdf drops leading spaces of a run.
  */
 function placeRuns(text: SVGTextElement, font: TextFont, spacing: number): void {
-  const chars = Array.from(graphemes.segment(text.textContent), (part) => part.segment);
-  const width = (value: string): number =>
-    measureText(value, font.family, font.size, font.weight).width;
+  const chars = splitGraphemes(text.textContent);
+  const width = (value: string): number => textWidth(value, font.family, font.size, font.weight);
   const runs: { text: string; dx: number }[] = [];
   let prefix = "";
   let count = 0;

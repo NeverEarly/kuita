@@ -2,7 +2,7 @@ import { SvelteSet } from "svelte/reactivity";
 import { editor, type SavedReceipt } from "$lib/editor/editor.svelte";
 
 /** K11.9: remind the user to export after this many new receipts. */
-export const REMIND_EVERY = 10;
+const REMIND_EVERY = 10;
 
 /** What the reminder keeps between visits. */
 export interface ReminderRecord {

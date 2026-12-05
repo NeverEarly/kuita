@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Plus, Save } from "@lucide/svelte";
+  import { Plus } from "@lucide/svelte";
   import { Tabs } from "bits-ui";
   import { app } from "$lib/components/app.svelte";
   import DownloadMenu from "$lib/components/DownloadMenu.svelte";
@@ -12,6 +12,7 @@
   import EditablePreview from "$lib/components/preview/EditablePreview.svelte";
   import MoveHint from "$lib/components/preview/MoveHint.svelte";
   import PreviewSheet from "$lib/components/preview/PreviewSheet.svelte";
+  import SaveButton from "$lib/components/SaveButton.svelte";
   import SaveStatus from "$lib/components/SaveStatus.svelte";
   import ScrollArea from "$lib/components/ScrollArea.svelte";
   import SectionTabs from "$lib/components/SectionTabs.svelte";
@@ -64,11 +65,7 @@
         </span>
       </button>
       {#if !phone.current}
-        <button type="button" class="btn-quiet" title={toolbar.saveHint} onclick={() => app.save()}>
-          <Save class="size-4" aria-hidden="true" /><span class="narrow:sr-only">
-            {toolbar.save}
-          </span>
-        </button>
+        <SaveButton topBar />
         <DownloadMenu chevron />
       {/if}
     </div>
@@ -105,9 +102,7 @@
         </span>
         <span class="text-[13px] font-semibold">{toolbar.preview}</span>
       </button>
-      <button type="button" class="btn-quiet h-11 px-3" onclick={() => app.save()}>
-        <Save class="size-[18px]" aria-hidden="true" />{toolbar.save}
-      </button>
+      <SaveButton class="h-11 px-3" iconClass="size-[18px]" />
       <DownloadMenu class="h-11 px-4" iconClass="size-[18px]" />
     </div>
     <PreviewSheet />

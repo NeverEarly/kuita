@@ -192,6 +192,8 @@ export interface Locale {
       savedAndDone: (format: string) => string;
       done: (format: string) => string;
       failed: (format: string) => string;
+      /** Download from the form: the receipt was saved before the file failed. */
+      savedButFailed: (format: string) => string;
     };
   };
 

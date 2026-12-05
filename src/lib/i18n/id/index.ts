@@ -256,6 +256,7 @@ export const id: Locale = {
       savedAndDone: (format) => `Kuitansi tersimpan. ${format} diunduh.`,
       done: (format) => `${format} diunduh`,
       failed: (format) => `${format} gagal dibuat. Coba lagi.`,
+      savedButFailed: (format) => `Kuitansi tersimpan, tetapi ${format} gagal dibuat. Coba lagi.`,
     },
   },
 

@@ -1,10 +1,11 @@
 <script lang="ts">
-  import { Save, X } from "@lucide/svelte";
+  import { X } from "@lucide/svelte";
   import { Dialog } from "bits-ui";
   import { editor } from "$lib/editor/editor.svelte";
   import { t } from "$lib/i18n";
   import { app } from "../app.svelte";
   import DownloadMenu from "../DownloadMenu.svelte";
+  import SaveButton from "../SaveButton.svelte";
   import SaveStatus from "../SaveStatus.svelte";
   import PreviewWell from "./PreviewWell.svelte";
 
@@ -33,9 +34,7 @@
       </div>
       <PreviewWell class="mx-3" />
       <div class="flex items-center gap-2 p-3">
-        <button type="button" class="btn-quiet h-11 flex-1" onclick={() => app.save()}>
-          <Save class="size-[18px]" aria-hidden="true" />{t.ui.toolbar.save}
-        </button>
+        <SaveButton class="h-11 flex-1" iconClass="size-[18px]" />
         <DownloadMenu class="h-11 flex-1" iconClass="size-[18px]" />
       </div>
     </Dialog.Content>
