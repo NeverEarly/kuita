@@ -241,6 +241,8 @@ export const id: Locale = {
       skipped: "dilewati",
       importNote:
         "Data lama tetap ada. Jika kuitansi yang sama punya isi berbeda, versi yang terakhir diubah yang dipakai.",
+      numberClashes: (count) =>
+        `${count} kuitansi memakai nomor yang juga dipakai kuitansi lain. Periksa di Riwayat.`,
       importFailed: "File tidak bisa di-import",
       importFailedBody: "File rusak atau bukan hasil export Kuita. Riwayat tidak berubah.",
     },

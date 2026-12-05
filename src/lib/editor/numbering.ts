@@ -3,6 +3,8 @@
  * Sequences restart every year, whatever the code (K11.4).
  */
 
+import { LIMITS } from "./rules";
+
 const ROMAN_MONTHS = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X", "XI", "XII"];
 
 const romanMonth = (month: number): string => ROMAN_MONTHS[month - 1] ?? "";
@@ -10,6 +12,16 @@ const padSequence = (sequence: number): string => String(sequence).padStart(3, "
 
 export function formatNumber(sequence: number, code: string, year: number, month: number): string {
   return `${padSequence(sequence)}/${code}/${romanMonth(month)}/${year}`;
+}
+
+/** Longest code the number field can hold: its other parts are at least "000//I/0000". */
+const MAX_CODE_LENGTH = LIMITS.number - "000//I/0000".length;
+
+/** A code the number field could have produced: trimmed, not empty, without "/", and fitting. */
+export function isValidCode(code: string): boolean {
+  return (
+    code !== "" && code === code.trim() && !code.includes("/") && code.length <= MAX_CODE_LENGTH
+  );
 }
 
 /**

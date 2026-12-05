@@ -21,8 +21,8 @@
   const stats = $derived(
     result
       ? [
-          { count: result.added, label: text.added },
-          { count: result.updated, label: text.updated },
+          { count: result.added.size, label: text.added },
+          { count: result.replaced.size, label: text.updated },
           { count: result.skipped, label: text.skipped },
         ]
       : [],
@@ -108,6 +108,9 @@
     {/each}
   </ul>
   <p class="mt-3">{text.importNote}</p>
+  {#if result?.numberClashes}
+    <p class="mt-2 text-ink">{text.numberClashes(result.numberClashes)}</p>
+  {/if}
   {#snippet actions()}
     <button type="button" class="btn-main" onclick={() => (resultOpen = false)}>
       {t.ui.close}

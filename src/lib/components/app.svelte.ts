@@ -25,7 +25,10 @@ export type Tab = "form" | "look" | "history";
 export const fieldId = (field: RequiredField): string => `field-${field}`;
 
 const KNOWN_DESIGNS: KnownDesigns = Object.fromEntries(
-  templates.map((template) => [template.id, template.colors.map((color) => color.id)]),
+  templates.map((template) => [
+    template.id,
+    { colors: template.colors.map((color) => color.id), artwork: template.artwork },
+  ]),
 );
 
 /** App-wide UI state and the actions behind the toolbar buttons. */
@@ -81,7 +84,7 @@ class AppState {
     const entry = editor.history.find((saved) => saved.id === id);
     if (!entry) return;
     editor.remove(id);
-    reminder.forget(entry.createdAt);
+    reminder.forget(entry);
     toasts.show(t.ui.history.deleted, Trash);
   }
 
@@ -98,15 +101,16 @@ class AppState {
 
   /** Returns null for a file that is not a readable Kuita backup; history stays as it was. */
   async importBackup(file: File): Promise<MergeResult | null> {
-    let text: string;
     try {
-      text = await file.text();
+      const backup = parseBackup(await file.text(), KNOWN_DESIGNS);
+      if (!backup) return null;
+      const result = editor.importBackup(backup);
+      reminder.noteImported(result.history.filter((entry) => result.added.has(entry.id)));
+      return result;
     } catch (error) {
       console.error(error);
       return null;
     }
-    const backup = parseBackup(text, KNOWN_DESIGNS);
-    return backup && editor.importBackup(backup);
   }
 
   newReceipt(): void {

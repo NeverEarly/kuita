@@ -1,6 +1,5 @@
-import { RECEIPT_FONTS } from "$lib/templates/fonts";
 import { measureText } from "$lib/templates/text-fit";
-import { fontBase64 } from "./font-data";
+import { receiptFontsBase64 } from "./font-data";
 import { SVG_NS, type ViewBox } from "./receipt-svg";
 
 /** Millimetres per receipt unit; 1752 x 862 units give a 210 x 103.3 mm page (K11.8). */
@@ -15,7 +14,7 @@ export async function svgToPdf(svg: SVGSVGElement, view: ViewBox): Promise<Blob>
   const [{ jsPDF }, { svg2pdf }, fonts] = await Promise.all([
     import("jspdf"),
     import("svg2pdf.js"),
-    Promise.all(RECEIPT_FONTS.map(async (font) => ({ font, data: await fontBase64(font) }))),
+    receiptFontsBase64(),
   ]);
   const width = view.width * MM_PER_UNIT;
   const height = view.height * MM_PER_UNIT;

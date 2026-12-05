@@ -1,5 +1,4 @@
-import { RECEIPT_FONTS } from "$lib/templates/fonts";
-import { fontBase64 } from "./font-data";
+import { receiptFontsBase64 } from "./font-data";
 import { SVG_NS, type ViewBox } from "./receipt-svg";
 
 /** Pixels per receipt unit; 1752 x 862 units give 3504 x 1724 px (K11.8). */
@@ -41,12 +40,10 @@ export async function svgToPng(svg: SVGSVGElement, view: ViewBox): Promise<Blob>
 }
 
 async function embeddedFonts(): Promise<SVGStyleElement> {
-  const rules = await Promise.all(
-    RECEIPT_FONTS.map(
-      async (font) =>
-        `@font-face{font-family:"${font.family}";font-weight:${font.weight};` +
-        `src:url(data:font/ttf;base64,${await fontBase64(font)}) format("truetype")}`,
-    ),
+  const rules = (await receiptFontsBase64()).map(
+    ({ font, data }) =>
+      `@font-face{font-family:"${font.family}";font-weight:${font.weight};` +
+      `src:url(data:font/ttf;base64,${data}) format("truetype")}`,
   );
   const style = document.createElementNS(SVG_NS, "style");
   style.textContent = rules.join("");

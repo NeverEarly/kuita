@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { ARTWORK_SCALE } from "$lib/artwork/limits";
   import { artworkBox, type Box } from "$lib/artwork/bounds";
   import { editor } from "$lib/editor/editor.svelte";
   import type { ArtworkKind } from "$lib/i18n";
+  import { clampPlacement } from "$lib/templates";
   import { round1 } from "$lib/templates/math";
 
   /*
@@ -56,9 +56,6 @@
     return new DOMPoint(event.clientX, event.clientY).matrixTransform(matrix);
   }
 
-  const clamp = (value: number, min: number, max: number): number =>
-    Math.min(max, Math.max(min, value));
-
   /** Drag to move, drag the corner handle to scale. */
   function startDrag(event: PointerEvent, kind: ArtworkKind, resize: boolean): void {
     if (event.button > 0) return;
@@ -70,36 +67,29 @@
 
     const start = editor.placement(kind);
     const anchor = anchors[kind];
-    const area = anchors.area;
     const origin = toReceipt(event);
     const centre = { x: anchor.x + start.dx, y: anchor.y + start.dy };
     const startDistance = Math.max(Math.hypot(origin.x - centre.x, origin.y - centre.y), 1);
 
     const move = (moveEvent: PointerEvent): void => {
       const point = toReceipt(moveEvent);
+      // Rounded before clamping; the bounds need no more precision, so they are kept exactly.
       const next = resize
         ? {
             ...start,
             scale:
               Math.round(
-                clamp(
-                  (start.scale * Math.hypot(point.x - centre.x, point.y - centre.y)) /
-                    startDistance,
-                  ARTWORK_SCALE.min,
-                  ARTWORK_SCALE.max,
-                ) * 100,
+                ((start.scale * Math.hypot(point.x - centre.x, point.y - centre.y)) /
+                  startDistance) *
+                  100,
               ) / 100,
           }
         : {
             ...start,
-            dx: round1(
-              clamp(start.dx + point.x - origin.x, area.x1 - anchor.x, area.x2 - anchor.x),
-            ),
-            dy: round1(
-              clamp(start.dy + point.y - origin.y, area.y1 - anchor.y, area.y2 - anchor.y),
-            ),
+            dx: round1(start.dx + point.x - origin.x),
+            dy: round1(start.dy + point.y - origin.y),
           };
-      editor.setPlacement(kind, next);
+      editor.setPlacement(kind, clampPlacement(next, anchor, anchors.area));
     };
     const end = (): void => {
       target.removeEventListener("pointermove", move as EventListener);

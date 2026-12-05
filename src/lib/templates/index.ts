@@ -1,7 +1,7 @@
 import { classicTemplate } from "./classic";
 
 export type { Artwork, Placement, ReceiptData, TemplateDefinition } from "./types";
-export { NO_OFFSET } from "./placement";
+export { NO_OFFSET, clampPlacement } from "./placement";
 export { sampleReceipt } from "./sample";
 export { loadReceiptFonts } from "./fonts";
 

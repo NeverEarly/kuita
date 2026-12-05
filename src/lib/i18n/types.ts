@@ -175,6 +175,8 @@ export interface Locale {
       updated: string;
       skipped: string;
       importNote: string;
+      /** Imported receipts whose number another receipt already uses (U2). */
+      numberClashes: (count: number) => string;
       importFailed: string;
       importFailedBody: string;
     };

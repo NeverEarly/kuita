@@ -2,7 +2,16 @@ import { describe, expect, it } from "vitest";
 import type { SavedReceipt } from "$lib/editor/editor.svelte";
 import { createBackup, mergeReceipts, parseBackup } from "./backup-file";
 
-const DESIGNS = { classic: ["blue", "brown"] };
+const DESIGNS = {
+  classic: {
+    colors: ["blue", "brown"],
+    artwork: {
+      signature: { x: 1483, y: 681 },
+      stamp: { x: 1397, y: 680 },
+      area: { x1: 220, y1: 70, x2: 1690, y2: 830 },
+    },
+  },
+};
 
 function receipt(overrides: Partial<SavedReceipt> = {}): SavedReceipt {
   return {
@@ -53,12 +62,30 @@ describe("parseBackup", () => {
     expect(parseBackup(fileText([], { counters: { 2026: "x" } }), DESIGNS)).toBeNull();
   });
 
+  it("rejects a code the number field could not hold", () => {
+    for (const code of ["", " KUI", "A/B", "X".repeat(20)]) {
+      expect(parseBackup(fileText([], { code }), DESIGNS)).toBeNull();
+    }
+    expect(parseBackup(fileText([], { code: "X".repeat(19) }), DESIGNS)).not.toBeNull();
+  });
+
+  it("rejects a file that repeats a receipt id", () => {
+    const twice = [receipt(), receipt({ from: "Lain", updatedAt: 2000 })];
+    expect(parseBackup(fileText(twice), DESIGNS)).toBeNull();
+  });
+
   it("rejects the whole file when one receipt is malformed", () => {
     const broken = [
       { ...receipt(), amount: "150000" },
       { ...receipt(), colorId: "green" },
       { ...receipt(), sequence: null },
       { ...receipt(), date: "5 Desember 2026" },
+      { ...receipt(), date: "2026-13-05" },
+      { ...receipt(), date: "2026-02-31" },
+      { ...receipt(), amount: 1_000_000_000_000 },
+      { ...receipt(), purpose: "x".repeat(121) },
+      { ...receipt(), number: "x".repeat(31), numberAuto: false, sequence: null },
+      { ...receipt(), templateId: "toString" },
       {
         ...receipt(),
         stamp: { kind: "image", src: "https://example.com/a.png", width: 1, height: 1 },
@@ -68,6 +95,25 @@ describe("parseBackup", () => {
     for (const value of broken) {
       expect(parseBackup(fileText([receipt({ id: "ok" }), value]), DESIGNS)).toBeNull();
     }
+  });
+
+  it("keeps artwork within the area and scale the preview allows", () => {
+    const parsed = parseBackup(
+      fileText([
+        receipt({
+          signaturePlacement: { dx: 99_999, dy: -99_999, scale: 50 },
+          stampPlacement: { dx: 0, dy: 0, scale: 0.1 },
+        }),
+      ]),
+      DESIGNS,
+    );
+    expect(parsed?.receipts[0]?.signaturePlacement).toEqual({ dx: 207, dy: -611, scale: 2.5 });
+    expect(parsed?.receipts[0]?.stampPlacement).toEqual({ dx: 0, dy: 0, scale: 0.4 });
+  });
+
+  it("accepts a leap day and an automatic number longer than the field", () => {
+    const leap = receipt({ date: "2028-02-29", number: "1000/ABCDEFGHIJKLMNOPQRS/VIII/2028" });
+    expect(parseBackup(fileText([leap]), DESIGNS)?.receipts).toEqual([leap]);
   });
 
   it("drops unknown properties", () => {
@@ -89,18 +135,19 @@ describe("mergeReceipts", () => {
       receipt({ id: "c", createdAt: 3000 }),
     ]);
     expect(result.history.map((entry) => entry.id)).toEqual(["c", "b", "a"]);
-    expect([result.added, result.updated, result.skipped]).toEqual([2, 0, 0]);
+    expect(result.added).toEqual(new Set(["a", "c"]));
+    expect([result.replaced.size, result.skipped]).toEqual([0, 0]);
   });
 
   it("skips the same receipt with the same content, whatever the key order", () => {
     const { id, ...rest } = receipt();
     const result = mergeReceipts([receipt()], [{ ...rest, id }]);
-    expect([result.added, result.updated, result.skipped]).toEqual([0, 0, 1]);
+    expect([result.added.size, result.replaced.size, result.skipped]).toEqual([0, 0, 1]);
   });
 
   it("skips the same content saved again later", () => {
     const result = mergeReceipts([receipt()], [receipt({ updatedAt: 2000 })]);
-    expect([result.added, result.updated, result.skipped]).toEqual([0, 0, 1]);
+    expect([result.added.size, result.replaced.size, result.skipped]).toEqual([0, 0, 1]);
   });
 
   it("keeps whichever version was changed last", () => {
@@ -108,10 +155,19 @@ describe("mergeReceipts", () => {
     const newer = mergeReceipts(local, [receipt({ id: "a", from: "Baru", updatedAt: 3000 })]);
     expect(newer.history[0]?.from).toBe("Baru");
     expect(newer.replaced).toEqual(new Set(["a"]));
-    expect(newer.updated).toBe(1);
 
     const older = mergeReceipts(local, [receipt({ id: "a", from: "Baru", updatedAt: 1500 })]);
     expect(older.history[0]?.from).toBe("Lama");
-    expect([older.updated, older.skipped]).toEqual([0, 1]);
+    expect([older.replaced.size, older.skipped]).toEqual([0, 1]);
+  });
+
+  it("counts added receipts whose number another receipt uses", () => {
+    const local = [receipt({ id: "a" })];
+    const result = mergeReceipts(local, [
+      receipt({ id: "b", from: "Lain" }),
+      receipt({ id: "c", number: "002/KUI/XII/2026" }),
+    ]);
+    expect(result.history).toHaveLength(3);
+    expect(result.numberClashes).toBe(1);
   });
 });

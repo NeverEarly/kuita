@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { editor, LIMITS } from "$lib/editor/editor.svelte";
+  import { editor } from "$lib/editor/editor.svelte";
+  import { LIMITS } from "$lib/editor/rules";
   import { t } from "$lib/i18n";
   import { fieldId } from "../app.svelte";
 

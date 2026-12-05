@@ -3,8 +3,12 @@
  * signature, stamp, template, and colour, plus the number code and counters (U28).
  */
 
+import { isIsoDate } from "$lib/editor/dates";
 import type { SavedReceipt } from "$lib/editor/editor.svelte";
-import type { ColorId, TemplateId } from "$lib/templates";
+import { isValidCode } from "$lib/editor/numbering";
+import { LIMITS, newestFirst } from "$lib/editor/rules";
+import { clampPlacement, type ColorId, type TemplateId } from "$lib/templates";
+import type { ArtworkAnchors, Point } from "$lib/templates/types";
 
 const APP_MARK = "kuita";
 const FORMAT_VERSION = 1;
@@ -19,8 +23,13 @@ export interface BackupFile {
   receipts: SavedReceipt[];
 }
 
-/** Colour ids each template offers, so imported receipts only name designs that exist. */
-export type KnownDesigns = Readonly<Record<string, readonly string[]>>;
+/**
+ * What each template offers, by template id: its colour ids, so imported receipts only name
+ * designs that exist, and its artwork anchors, so imported artwork stays where it can be moved.
+ */
+export type KnownDesigns = Readonly<
+  Record<string, { colors: readonly string[]; artwork: ArtworkAnchors }>
+>;
 
 export function createBackup(
   content: Pick<BackupFile, "code" | "counters" | "receipts">,
@@ -33,8 +42,9 @@ export const backupFileName = (isoDate: string): string => `${APP_MARK}-${isoDat
 
 /**
  * Reads a backup file. Returns null when the text is not JSON, not from Kuita, of an unknown
- * version, or holds any receipt that does not have the expected shape. Receipts are rebuilt
- * field by field, so unknown properties never reach storage.
+ * version, has a code the number field could not hold, repeats a receipt id, or holds any
+ * receipt the form could not have saved. Receipts are rebuilt field by field, so unknown
+ * properties never reach storage.
  */
 export function parseBackup(text: string, designs: KnownDesigns): BackupFile | null {
   let data: unknown;
@@ -45,13 +55,17 @@ export function parseBackup(text: string, designs: KnownDesigns): BackupFile | n
   }
   if (!isRecord(data) || data.app !== APP_MARK || data.version !== FORMAT_VERSION) return null;
   const { exportedAt, code, counters, receipts } = data;
-  if (typeof exportedAt !== "string" || typeof code !== "string") return null;
+  if (typeof exportedAt !== "string" || typeof code !== "string" || !isValidCode(code)) {
+    return null;
+  }
   const parsedCounters = parseCounters(counters);
   if (!parsedCounters || !Array.isArray(receipts)) return null;
   const parsed: SavedReceipt[] = [];
+  const ids = new Set<string>();
   for (const value of receipts) {
     const receipt = parseReceipt(value, designs);
-    if (!receipt) return null;
+    if (!receipt || ids.has(receipt.id)) return null;
+    ids.add(receipt.id);
     parsed.push(receipt);
   }
   return {
@@ -67,29 +81,32 @@ export function parseBackup(text: string, designs: KnownDesigns): BackupFile | n
 export interface MergeResult {
   /** Newest first by creation time. */
   history: SavedReceipt[];
-  added: number;
-  updated: number;
-  skipped: number;
-  /** Ids of local receipts that were replaced. */
+  /** Ids of receipts that were not here before. */
+  added: Set<string>;
+  /** Ids of local receipts that were replaced by a newer version. */
   replaced: Set<string>;
+  skipped: number;
+  /** Added or replaced receipts whose number another receipt also uses (U2). */
+  numberClashes: number;
 }
 
 /**
  * Adds imported receipts without removing any (K9). Same id and same content is skipped;
- * same id with different content keeps whichever was changed last.
+ * same id with different content keeps whichever was changed last. Ids must be unique within
+ * `incoming`, as parseBackup ensures. Receipts are never renumbered; number clashes are counted.
  */
 export function mergeReceipts(
   local: readonly SavedReceipt[],
   incoming: readonly SavedReceipt[],
 ): MergeResult {
   const byId = new Map(local.map((entry) => [entry.id, entry]));
+  const added = new Set<string>();
   const replaced = new Set<string>();
-  let added = 0;
   let skipped = 0;
   for (const entry of incoming) {
     const current = byId.get(entry.id);
     if (!current) {
-      added++;
+      added.add(entry.id);
     } else if (entry.updatedAt > current.updatedAt && content(entry) !== content(current)) {
       replaced.add(entry.id);
     } else {
@@ -98,8 +115,13 @@ export function mergeReceipts(
     }
     byId.set(entry.id, entry);
   }
-  const history = [...byId.values()].sort((a, b) => b.createdAt - a.createdAt);
-  return { history, added, updated: replaced.size, skipped, replaced };
+  const history = [...byId.values()].sort(newestFirst);
+  const uses = new Map<string, number>();
+  for (const { number } of history) uses.set(number, (uses.get(number) ?? 0) + 1);
+  const numberClashes = history.filter(
+    ({ id, number }) => (added.has(id) || replaced.has(id)) && (uses.get(number) ?? 0) > 1,
+  ).length;
+  return { history, added, replaced, skipped, numberClashes };
 }
 
 /**
@@ -117,8 +139,6 @@ const byKey = ([a]: [string, unknown], [b]: [string, unknown]): number => (a < b
 /* ------------------------------ Validation ------------------------------ */
 
 type Fields = Record<string, unknown>;
-
-const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 function isRecord(value: unknown): value is Fields {
   return typeof value === "object" && value !== null && !Array.isArray(value);
@@ -140,13 +160,21 @@ function parseCounters(value: unknown): Record<number, number> | null {
   return counters;
 }
 
-function parsePlacement(value: unknown): SavedReceipt["signaturePlacement"] | null {
+/**
+ * Clamped like a drag in the preview, so imported artwork can always be reached and moved.
+ * Clamping rather than refusing keeps files whose placement was set under another template.
+ */
+function parsePlacement(
+  value: unknown,
+  anchor: Point,
+  area: ArtworkAnchors["area"],
+): SavedReceipt["signaturePlacement"] | null {
   if (!isRecord(value)) return null;
   const { dx, dy, scale } = value;
   if (!isFiniteNumber(dx) || !isFiniteNumber(dy) || !isFiniteNumber(scale) || scale <= 0) {
     return null;
   }
-  return { dx, dy, scale };
+  return clampPlacement({ dx, dy, scale }, anchor, area);
 }
 
 /** Returns undefined for a malformed artwork, since null means "no artwork". */
@@ -176,22 +204,37 @@ function parseSequence(numberAuto: unknown, value: unknown): number | null | und
   return numberAuto === false && value === null ? null : undefined;
 }
 
-const text = (value: unknown): string | null => (typeof value === "string" ? value : null);
+/** Text within the form's limit for its field (K11.8), or null. */
+const text = (value: unknown, max: number): string | null =>
+  typeof value === "string" && value.length <= max ? value : null;
 
 function parseReceipt(value: unknown, designs: KnownDesigns): SavedReceipt | null {
   if (!isRecord(value)) return null;
   const { id, amount, date, numberAuto, templateId, colorId, createdAt, updatedAt } = value;
+  // Own keys only, so a name such as "toString" is not taken for a template.
+  const design =
+    typeof templateId === "string" && Object.hasOwn(designs, templateId)
+      ? designs[templateId]
+      : undefined;
+  if (!design) return null;
+  const { artwork } = design;
   const sequence = parseSequence(numberAuto, value.sequence);
-  const title = text(value.title);
-  const number = text(value.number);
-  const from = text(value.from);
-  const purpose = text(value.purpose);
-  const city = text(value.city);
-  const receiver = text(value.receiver);
+  const title = text(value.title, LIMITS.title);
+  // An automatic number is built from the code, sequence, and date, so only a typed one has
+  // the field's limit.
+  const number = text(value.number, numberAuto === false ? LIMITS.number : Infinity);
+  const from = text(value.from, LIMITS.from);
+  const purpose = text(value.purpose, LIMITS.purpose);
+  const city = text(value.city, LIMITS.city);
+  const receiver = text(value.receiver, LIMITS.receiver);
   const signature = parseArtwork(value.signature);
   const stamp = parseArtwork(value.stamp);
-  const signaturePlacement = parsePlacement(value.signaturePlacement);
-  const stampPlacement = parsePlacement(value.stampPlacement);
+  const signaturePlacement = parsePlacement(
+    value.signaturePlacement,
+    artwork.signature,
+    artwork.area,
+  );
+  const stampPlacement = parsePlacement(value.stampPlacement, artwork.stamp, artwork.area);
   if (
     typeof id !== "string" ||
     id === "" ||
@@ -202,13 +245,13 @@ function parseReceipt(value: unknown, designs: KnownDesigns): SavedReceipt | nul
     city === null ||
     receiver === null ||
     !isPositiveInteger(amount) ||
+    amount > LIMITS.amount ||
     typeof date !== "string" ||
-    !ISO_DATE.test(date) ||
+    !isIsoDate(date) ||
     typeof numberAuto !== "boolean" ||
     sequence === undefined ||
-    typeof templateId !== "string" ||
     typeof colorId !== "string" ||
-    !designs[templateId]?.includes(colorId) ||
+    !design.colors.includes(colorId) ||
     !isFiniteNumber(createdAt) ||
     !isFiniteNumber(updatedAt) ||
     signature === undefined ||

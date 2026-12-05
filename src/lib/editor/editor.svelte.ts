@@ -13,18 +13,7 @@ import { todayIso, dateParts } from "./dates";
 import type { BackupFile, MergeResult } from "$lib/export/backup-file";
 import { mergeReceipts } from "$lib/export/backup-file";
 import { editedCode, formatNumber, nextSequence, numberCode } from "./numbering";
-
-/** Text limits approved with the template design (K11.8). */
-export const LIMITS = {
-  title: 24,
-  number: 30,
-  from: 70,
-  purpose: 120,
-  city: 30,
-  receiver: 40,
-  /** Whole rupiah (K11.1). */
-  amount: 999_999_999_999,
-} as const;
+import { newestFirst } from "./rules";
 
 export const REQUIRED_FIELDS: readonly RequiredField[] = [
   "title",
@@ -187,7 +176,7 @@ class Editor {
     draft: EditorDraft | undefined;
   }): void {
     const { settings, draft } = saved;
-    this.history = saved.history.toSorted((a, b) => b.createdAt - a.createdAt);
+    this.history = saved.history.toSorted(newestFirst);
     if (settings) {
       this.code = settings.code;
       this.counters = settings.counters;
@@ -382,7 +371,7 @@ class Editor {
     for (const entry of result.history) {
       if (entry.sequence !== null) this.#raiseCounter(dateParts(entry.date).year, entry.sequence);
     }
-    if (this.code === t.receipt.defaultCode && file.code) this.code = file.code;
+    if (this.code === t.receipt.defaultCode) this.code = file.code;
 
     // The open receipt was changed on another device: show that version unless the form has
     // edits of its own, which the next save keeps.
