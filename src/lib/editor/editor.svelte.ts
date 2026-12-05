@@ -254,6 +254,11 @@ class Editor {
     return field === "amount" ? this.form.amount <= 0 : this.form[field].trim() === "";
   }
 
+  /** True when every required field is filled; flags nothing. */
+  isComplete(): boolean {
+    return !REQUIRED_FIELDS.some((field) => this.isMissing(field));
+  }
+
   /** Flags empty required fields (U7) and returns them in form order. */
   validate(): RequiredField[] {
     const missing = REQUIRED_FIELDS.filter((field) => this.isMissing(field));
