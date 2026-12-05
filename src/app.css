@@ -1,0 +1,56 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("./assets/fonts/PlusJakartaSans.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+/* Receipt fonts: the receipt measures text with them, so main.ts waits for them before mounting. */
+@font-face {
+  font-family: "Kalam";
+  src: url("./assets/fonts/Kalam-Regular.ttf") format("truetype");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Noto Serif";
+  src: url("./assets/fonts/NotoSerif-Regular.ttf") format("truetype");
+  font-weight: 400;
+}
+@font-face {
+  font-family: "Noto Serif";
+  src: url("./assets/fonts/NotoSerif-Bold.ttf") format("truetype");
+  font-weight: 700;
+}
+
+/* Direction A, "Putih kertas". */
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-bg: #ffffff;
+  --color-field: #ffffff;
+  --color-line: #e2e2e6;
+  --color-line-strong: #cdcdd3;
+  --color-well: #f1f1f3;
+  --color-ink: #18181b;
+  --color-muted: #6b6b76;
+  --color-subtle: #a1a1aa;
+  --color-accent: #7c3aed;
+  --color-accent-hover: #6d28d9;
+  --color-accent-text: #6d28d9;
+  --color-accent-soft: #f3eeff;
+  --color-danger: #dc2626;
+  --color-danger-soft: #fef2f2;
+  --color-warn: #b45309;
+  --color-tab: #f1f1f3;
+  --color-tab-on: #ffffff;
+  --color-tab-on-text: #18181b;
+
+  --shadow-tab: 0 1px 2px rgb(24 24 27 / 0.12);
+}
+
+/* Lifts the receipt off the canvas. A utility, because a two-part drop-shadow theme value
+   compiles to an invalid filter. */
+@utility paper-shadow {
+  filter: drop-shadow(0 1px 1px rgb(24 24 27 / 0.1)) drop-shadow(0 10px 24px rgb(24 24 27 / 0.08));
+}
