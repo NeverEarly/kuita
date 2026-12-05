@@ -78,6 +78,7 @@ export const id: Locale = {
     receiverRole: "Penerima,",
     signatureCaption: "Tanda tangan",
     stripCaption: "BUKTI PEMBAYARAN",
+    fileName: "kuitansi",
   },
 
   templates: {
@@ -240,6 +241,11 @@ export const id: Locale = {
       title: "Unduh sebagai",
       png: { label: "PNG", hint: "Gambar, tanpa sisi putih" },
       pdf: { label: "PDF", hint: "Satu halaman, 210 × 103,3 mm" },
+      asFormat: (format) => `Unduh ${format}`,
+      rowLabel: (number) => `Unduh ${number}`,
+      savedAndDone: (format) => `Kuitansi tersimpan. ${format} diunduh.`,
+      done: (format) => `${format} diunduh`,
+      failed: (format) => `${format} gagal dibuat. Coba lagi.`,
     },
   },
 

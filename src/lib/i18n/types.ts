@@ -39,6 +39,8 @@ export interface Locale {
     receiverRole: string;
     signatureCaption: string;
     stripCaption: string;
+    /** Start of downloaded file names, e.g. kuitansi-023-KUI-XII-2026.png. */
+    fileName: string;
   };
 
   templates: {
@@ -173,6 +175,13 @@ export interface Locale {
       title: string;
       png: { label: string; hint: string };
       pdf: { label: string; hint: string };
+      /** HP row menu entry, e.g. "Unduh PNG". */
+      asFormat: (format: string) => string;
+      /** Accessible name of a history row's download button. */
+      rowLabel: (number: string) => string;
+      savedAndDone: (format: string) => string;
+      done: (format: string) => string;
+      failed: (format: string) => string;
     };
   };
 

@@ -7,22 +7,6 @@
   font-weight: 200 800;
   font-display: swap;
 }
-/* Receipt fonts: the receipt measures text with them, so main.ts waits for them before mounting. */
-@font-face {
-  font-family: "Kalam";
-  src: url("./assets/fonts/Kalam-Regular.ttf") format("truetype");
-  font-weight: 400;
-}
-@font-face {
-  font-family: "Noto Serif";
-  src: url("./assets/fonts/NotoSerif-Regular.ttf") format("truetype");
-  font-weight: 400;
-}
-@font-face {
-  font-family: "Noto Serif";
-  src: url("./assets/fonts/NotoSerif-Bold.ttf") format("truetype");
-  font-weight: 700;
-}
 
 /* Direction A, "Putih kertas". */
 @theme {

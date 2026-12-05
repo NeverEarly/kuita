@@ -1,10 +1,14 @@
 let context: CanvasRenderingContext2D | null = null;
 
-export function textWidth(text: string, family: string, size: number, weight = 400): number {
+export function measureText(text: string, family: string, size: number, weight = 400): TextMetrics {
   context ??= document.createElement("canvas").getContext("2d");
   if (!context) throw new Error("Canvas 2D context is not available");
   context.font = `${weight} ${size}px "${family}"`;
-  return context.measureText(text).width;
+  return context.measureText(text);
+}
+
+export function textWidth(text: string, family: string, size: number, weight = 400): number {
+  return measureText(text, family, size, weight).width;
 }
 
 /** Shrinks a single line until it fits maxWidth, never below minSize. */

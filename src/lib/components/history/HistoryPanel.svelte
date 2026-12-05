@@ -3,6 +3,7 @@
   import { tick, type Component } from "svelte";
   import { editor, type SavedReceipt } from "$lib/editor/editor.svelte";
   import { matchesQuery } from "$lib/editor/history-search";
+  import type { ExportFormat } from "$lib/export/download-receipt";
   import { reminder } from "$lib/export/reminder.svelte";
   import { t } from "$lib/i18n";
   import { app } from "../app.svelte";
@@ -154,6 +155,9 @@
                     current={entry.id === editor.editingId}
                     onOpen={() => {
                       app.openReceipt(entry.id);
+                    }}
+                    onDownload={(format: ExportFormat) => {
+                      void app.downloadSaved(entry, format);
                     }}
                     onDelete={() => {
                       askDelete(entry);

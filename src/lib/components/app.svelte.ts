@@ -1,7 +1,7 @@
-import { Archive, Check, Download, FileText, Trash } from "@lucide/svelte";
+import { Archive, Check, CircleAlert, Download, FileText, Trash } from "@lucide/svelte";
 import { tick } from "svelte";
 import { todayIso } from "$lib/editor/dates";
-import { editor } from "$lib/editor/editor.svelte";
+import { editor, type SavedReceipt } from "$lib/editor/editor.svelte";
 import {
   backupFileName,
   createBackup,
@@ -9,6 +9,8 @@ import {
   type KnownDesigns,
   type MergeResult,
 } from "$lib/export/backup-file";
+import { downloadReceipt, type ExportFormat } from "$lib/export/download-receipt";
+import type { PrintableReceipt } from "$lib/export/receipt-svg";
 import { reminder } from "$lib/export/reminder.svelte";
 import { saveFile } from "$lib/export/save-file";
 import { t, type RequiredField } from "$lib/i18n";
@@ -49,12 +51,16 @@ class AppState {
     return true;
   }
 
-  /**
-   * Downloading from the form also saves (K6). Called once the format menu passed validation.
-   * PNG and PDF files come with the export stage; until then the choice only saves.
-   */
-  download(): void {
-    this.#store();
+  /** Downloading from the form also saves (K6). Called once the format menu passed validation. */
+  async download(format: ExportFormat): Promise<void> {
+    this.#store(false);
+    const saved = editor.editing;
+    if (saved) await this.#export(saved, format, t.ui.downloadMenu.savedAndDone);
+  }
+
+  /** Unduh on a history row: the saved receipt as it is, the form stays untouched (K8). */
+  async downloadSaved(entry: SavedReceipt, format: ExportFormat): Promise<void> {
+    await this.#export(entry, format, t.ui.downloadMenu.done);
   }
 
   /** Opens a saved receipt in the form; the tab stays on Riwayat (K8, K11.12). */
@@ -139,9 +145,9 @@ class AppState {
     void this.#focus(field, true);
   }
 
-  #store(): void {
+  #store(announce = true): void {
     const isNew = editor.save();
-    toasts.show(t.ui.saved, Check);
+    if (announce) toasts.show(t.ui.saved, Check);
     if (!isNew || !reminder.countNewReceipt()) return;
     const text = t.ui.backup;
     toasts.show(text.reminder(reminder.newSinceExport), Archive, {
@@ -156,6 +162,22 @@ class AppState {
         },
       ],
     });
+  }
+
+  async #export(
+    receipt: PrintableReceipt,
+    format: ExportFormat,
+    doneText: (format: string) => string,
+  ): Promise<void> {
+    const text = t.ui.downloadMenu;
+    const label = text[format].label;
+    try {
+      await downloadReceipt(receipt, format);
+      toasts.show(doneText(label), Download);
+    } catch (error) {
+      console.error(error);
+      toasts.show(text.failed(label), CircleAlert);
+    }
   }
 
   #runAfterDiscard(): void {

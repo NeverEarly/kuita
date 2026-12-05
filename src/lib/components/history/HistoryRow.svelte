@@ -1,7 +1,10 @@
 <script lang="ts">
-  import { Ellipsis, Trash } from "@lucide/svelte";
+  import { Download, Ellipsis, FileText, Image, Trash } from "@lucide/svelte";
+  import { DropdownMenu } from "bits-ui";
   import type { SavedReceipt } from "$lib/editor/editor.svelte";
+  import type { ExportFormat } from "$lib/export/download-receipt";
   import { t } from "$lib/i18n";
+  import FormatEntries from "../FormatEntries.svelte";
   import { phone } from "../media.svelte";
   import { collapse } from "../motion";
   import MenuEntry from "../overlay/MenuEntry.svelte";
@@ -14,12 +17,16 @@
     /** The row was just deleted and closes up as it leaves. */
     collapsing?: boolean;
     onOpen: () => void;
+    onDownload: (format: ExportFormat) => void;
     onDelete: () => void;
   }
 
-  let { entry, current, collapsing = false, onOpen, onDelete }: Props = $props();
+  let { entry, current, collapsing = false, onOpen, onDownload, onDelete }: Props = $props();
 
   const text = t.ui.history;
+  const download = t.ui.downloadMenu;
+  /** PC: the hover actions stay out while their format menu is open. */
+  let formatsOpen = $state(false);
   const day = $derived(Number(entry.date.slice(8, 10)));
 </script>
 
@@ -49,7 +56,10 @@
         <span class="min-w-0 flex-1 truncate text-sm font-semibold">{entry.from}</span>
         <!-- PC: the row actions take this spot on hover or keyboard focus. -->
         <span
-          class="shrink-0 text-sm font-semibold tabular-nums pc:group-hover:invisible pc:group-has-focus-visible:invisible"
+          class={[
+            "shrink-0 text-sm font-semibold tabular-nums pc:group-hover:invisible pc:group-has-focus-visible:invisible",
+            formatsOpen && "invisible",
+          ]}
         >
           {t.formatMoney(entry.amount)}
         </span>
@@ -76,15 +86,45 @@
           <Ellipsis class="size-4" aria-hidden="true" />
         </button>
       {/snippet}
+      <MenuEntry
+        icon={Image}
+        label={download.asFormat(download.png.label)}
+        onSelect={() => {
+          onDownload("png");
+        }}
+      />
+      <MenuEntry
+        icon={FileText}
+        label={download.asFormat(download.pdf.label)}
+        onSelect={() => {
+          onDownload("pdf");
+        }}
+      />
+      <DropdownMenu.Separator class="mx-2.5 my-1 h-px bg-line" />
       <MenuEntry icon={Trash} label={text.delete} danger onSelect={onDelete} />
     </ResponsiveMenu>
   {:else}
     <span
       class={[
-        "absolute inset-y-0 right-0 hidden items-center gap-0.5 rounded-r-lg pr-1.5 pl-1 group-hover:flex group-has-focus-visible:flex",
+        "absolute inset-y-0 right-0 items-center gap-0.5 rounded-r-lg pr-1.5 pl-1 group-hover:flex group-has-focus-visible:flex",
+        formatsOpen ? "flex" : "hidden",
         current ? "bg-accent-soft" : "bg-well",
       ]}
     >
+      <ResponsiveMenu bind:open={formatsOpen} title={download.title}>
+        {#snippet trigger(props)}
+          <button
+            {...props}
+            type="button"
+            class="btn-icon hover:bg-bg"
+            title={t.ui.toolbar.download}
+            aria-label={download.rowLabel(entry.number)}
+          >
+            <Download class="size-4" aria-hidden="true" />
+          </button>
+        {/snippet}
+        <FormatEntries onPick={onDownload} />
+      </ResponsiveMenu>
       <button
         type="button"
         class="btn-icon hover:bg-danger-soft hover:text-danger"
