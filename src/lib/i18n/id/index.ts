@@ -139,8 +139,6 @@ export const id: Locale = {
       auto: "otomatis",
       manual: "manual",
       useAuto: "Pakai otomatis",
-      helpAuto: (code) => `Ganti kode ${code} untuk kuitansi berikutnya, atau ketik nomor sendiri.`,
-      helpManual: "Nomor ini tidak berubah otomatis.",
       duplicate: "Nomor ini sudah dipakai kuitansi lain.",
       codeChanged: (code) => `Kode nomor diganti ke ${code} untuk kuitansi berikutnya.`,
       onlyThis: "Hanya untuk ini",

@@ -84,8 +84,6 @@ export interface Locale {
       auto: string;
       manual: string;
       useAuto: string;
-      helpAuto: (code: string) => string;
-      helpManual: string;
       duplicate: string;
       codeChanged: (code: string) => string;
       onlyThis: string;

@@ -48,7 +48,7 @@
   </div>
   <input
     {id}
-    class="peer field tabular-nums"
+    class="field tabular-nums"
     maxlength={LIMITS.number}
     spellcheck="false"
     autocomplete="off"
@@ -64,9 +64,6 @@
       event.currentTarget.blur();
     }}
   />
-  <p class="mt-1 hidden text-[11.5px] leading-snug text-muted peer-focus:block">
-    {editor.numberAuto ? text.helpAuto(editor.code) : text.helpManual}
-  </p>
   {#if editor.duplicateNumber}
     <p class="mt-1 flex items-start gap-1 text-[11.5px] leading-snug text-warn">
       <TriangleAlert class="mt-px size-3.5 shrink-0" aria-hidden="true" />{text.duplicate}
