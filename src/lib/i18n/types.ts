@@ -73,7 +73,8 @@ export interface Locale {
     /** Headings over the form groups; the first group (title, number) has none. */
     groups: { payment: string; receiver: string };
     optional: string;
-    purposeCount: (length: number, max: number) => string;
+    /** Character counter beside a multiline field's label. */
+    charCount: (length: number, max: number) => string;
 
     number: {
       auto: string;
@@ -96,13 +97,13 @@ export interface Locale {
       upload: string;
       uploadHint: string;
       replace: string;
-      remove: string;
       replaceLabel: (kind: string) => string;
       removeLabel: (kind: string) => string;
       /** Lower-case nouns for running text. */
       nouns: Record<ArtworkKind, string>;
       moveHint: string;
       wrongFileType: string;
+      unreadableImage: string;
     };
 
     drawPad: {

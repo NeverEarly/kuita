@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { getLocalTimeZone, parseDate, today, type DateValue } from "@internationalized/date";
+  import { parseDate, type DateValue } from "@internationalized/date";
   import { Calendar as CalendarIcon, ChevronLeft, ChevronRight } from "@lucide/svelte";
   import { Calendar, Popover } from "bits-ui";
+  import { todayIso } from "$lib/editor/dates";
   import { editor } from "$lib/editor/editor.svelte";
   import { t } from "$lib/i18n";
   import { fieldId } from "../app.svelte";
@@ -118,7 +119,7 @@
           type="button"
           class="btn-ghost h-8 px-2.5 text-[13px] text-accent-text"
           onclick={() => {
-            pick(today(getLocalTimeZone()));
+            pick(parseDate(todayIso()));
           }}
         >
           {text.today}

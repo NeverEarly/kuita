@@ -138,7 +138,7 @@ export const id: Locale = {
     },
     groups: { payment: "Pembayaran", receiver: "Penerima" },
     optional: "Opsional",
-    purposeCount: (length, max) => `${length}/${max}`,
+    charCount: (length, max) => `${length}/${max}`,
 
     number: {
       auto: "otomatis",
@@ -165,13 +165,13 @@ export const id: Locale = {
       upload: "Upload",
       uploadHint: "PNG atau JPG",
       replace: "Ganti",
-      remove: "Hapus",
       replaceLabel: (kind) => `Ganti ${kind}`,
       removeLabel: (kind) => `Hapus ${kind}`,
       nouns: { signature: "tanda tangan", stamp: "stempel" },
       moveHint:
         "Geser tanda tangan atau stempel untuk memindahkan. Tarik bulatan di sudutnya untuk mengubah ukuran.",
       wrongFileType: "Pilih file PNG atau JPG.",
+      unreadableImage: "Gambar tidak bisa dibuka. Coba file lain.",
     },
 
     drawPad: {

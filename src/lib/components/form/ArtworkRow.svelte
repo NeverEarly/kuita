@@ -1,5 +1,6 @@
 <script lang="ts">
   import { Pen, Signature, Stamp, Trash, Upload } from "@lucide/svelte";
+  import { ARTWORK_MAX_SIZE } from "$lib/artwork/limits";
   import { editor } from "$lib/editor/editor.svelte";
   import { t, type ArtworkKind } from "$lib/i18n";
   import ArtworkLayer from "$lib/templates/ArtworkLayer.svelte";
@@ -21,8 +22,15 @@
   const noun = $derived(text.nouns[kind]);
   const artwork = $derived(editor[kind]);
   const KindIcon = $derived(kind === "signature" ? Signature : Stamp);
+  /** Margin around the largest new artwork, as a share of its size on each side. */
+  const THUMB_MARGIN = { x: 0.08, y: 0.03 };
   // Fixed thumbnail window, so the thumbnail also shows how big the artwork is.
-  const thumbView = $derived(kind === "signature" ? "-145 -75 290 150" : "-100 -95 200 190");
+  const thumbView = $derived.by(() => {
+    const { width, height } = ARTWORK_MAX_SIZE[kind];
+    const w = width * (1 + 2 * THUMB_MARGIN.x);
+    const h = height * (1 + 2 * THUMB_MARGIN.y);
+    return `${-w / 2} ${-h / 2} ${w} ${h}`;
+  });
 </script>
 
 <div class="flex items-center gap-2 px-2 py-1.5">
@@ -58,23 +66,14 @@
     {:else}
       {#if onDraw}
         <ResponsiveMenu title={text.replaceLabel(noun)}>
-          {#snippet trigger(props)}
-            <button {...props} type="button" class="btn-row" aria-label={text.replaceLabel(noun)}>
-              {text.replace}
-            </button>
+          {#snippet trigger(props: Record<string, unknown>)}
+            {@render replaceButton(props)}
           {/snippet}
           <MenuEntry icon={Pen} label={text.draw} hint={text.drawHint} onSelect={onDraw} />
           <MenuEntry icon={Upload} label={text.upload} hint={text.uploadHint} onSelect={onUpload} />
         </ResponsiveMenu>
       {:else}
-        <button
-          type="button"
-          class="btn-row"
-          aria-label={text.replaceLabel(noun)}
-          onclick={onUpload}
-        >
-          {text.replace}
-        </button>
+        {@render replaceButton({ onclick: onUpload })}
       {/if}
       <button
         type="button"
@@ -90,3 +89,9 @@
     {/if}
   </div>
 </div>
+
+{#snippet replaceButton(props: Record<string, unknown>)}
+  <button {...props} type="button" class="btn-row" aria-label={text.replaceLabel(noun)}>
+    {text.replace}
+  </button>
+{/snippet}

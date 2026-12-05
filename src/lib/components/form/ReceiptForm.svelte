@@ -1,8 +1,7 @@
 <script lang="ts">
   import { CircleAlert, Lock, Pencil } from "@lucide/svelte";
-  import { editor, LIMITS } from "$lib/editor/editor.svelte";
+  import { editor } from "$lib/editor/editor.svelte";
   import { t, type ArtworkKind } from "$lib/i18n";
-  import { fieldId } from "../app.svelte";
   import { toasts } from "../overlay/toasts.svelte";
   import AmountField from "./AmountField.svelte";
   import ArtworkRow from "./ArtworkRow.svelte";
@@ -40,8 +39,14 @@
     const kind = uploadKind;
     // A data URL keeps the canvas readable for background removal.
     const reader = new FileReader();
+    // A cut-off file or one renamed from another format passes the type check but fails here.
+    const unreadable = (): void => {
+      toasts.show(t.ui.artwork.unreadableImage, CircleAlert);
+    };
+    reader.onerror = unreadable;
     reader.onload = () => {
       const image = new Image();
+      image.onerror = unreadable;
       image.onload = () => {
         removal = { open: true, kind, image };
       };
@@ -69,36 +74,22 @@
   {/if}
   <!-- Groups follow the receipt: header, payment, then the signing block. -->
   <section class="grid grid-cols-[1fr_1.35fr] gap-2">
-    <TextField key="title" maxlength={LIMITS.title} class="font-semibold tracking-wide" />
+    <TextField key="title" class="font-semibold tracking-wide" />
     <NumberField />
   </section>
   <section class="flex flex-col gap-2" aria-labelledby="group-payment">
     <h2 id="group-payment" class="group-head">{t.ui.groups.payment}</h2>
-    <TextField key="from" maxlength={LIMITS.from} />
+    <TextField key="from" />
     <AmountField />
-    <label>
-      <span class="label flex items-baseline justify-between">
-        {t.ui.fields.purpose}
-        <span class="text-[11.5px] font-normal text-subtle tabular-nums">
-          {t.ui.purposeCount(editor.form.purpose.length, LIMITS.purpose)}
-        </span>
-      </span>
-      <textarea
-        id={fieldId("purpose")}
-        rows="2"
-        class="field-area"
-        maxlength={LIMITS.purpose}
-        bind:value={editor.form.purpose}
-        aria-invalid={editor.showInvalid("purpose")}></textarea>
-    </label>
+    <TextField key="purpose" multiline />
   </section>
   <section class="flex flex-col gap-2" aria-labelledby="group-receiver">
     <h2 id="group-receiver" class="group-head">{t.ui.groups.receiver}</h2>
     <div class="grid grid-cols-2 gap-2">
-      <TextField key="city" maxlength={LIMITS.city} />
+      <TextField key="city" />
       <DateField />
     </div>
-    <TextField key="receiver" maxlength={LIMITS.receiver} />
+    <TextField key="receiver" />
     <div class="divide-y divide-line rounded-lg border border-line">
       <ArtworkRow
         kind="signature"

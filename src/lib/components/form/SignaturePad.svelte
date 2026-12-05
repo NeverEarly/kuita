@@ -23,9 +23,14 @@
   let height = $state(0);
   let strokes = $state.raw<Stroke[]>([]);
   let current: StrokePoint[] | null = null;
+  /** Only the pointer that began the stroke draws; a second finger or palm is ignored. */
+  let pointerId = -1;
 
   $effect(() => {
-    if (!open) strokes = [];
+    if (open) return;
+    strokes = [];
+    // Closing mid-stroke removes the canvas before any pointerup arrives.
+    current = null;
   });
 
   let ratio = 1;
@@ -73,15 +78,26 @@
   }
 
   function start(event: PointerEvent & { currentTarget: HTMLCanvasElement }): void {
+    if (current) return;
     event.currentTarget.setPointerCapture(event.pointerId);
+    pointerId = event.pointerId;
     current = [point(event)];
     strokes = [...strokes, current];
   }
 
   function move(event: PointerEvent): void {
-    if (!current) return;
+    if (!current || event.pointerId !== pointerId) return;
+    // No button held means the release was missed; end the stroke instead of drawing.
+    if (event.buttons === 0) {
+      current = null;
+      return;
+    }
     current.push(point(event));
     strokes = [...strokes.slice(0, -1), current];
+  }
+
+  function end(event: PointerEvent): void {
+    if (event.pointerId === pointerId) current = null;
   }
 
   function use(): void {
@@ -128,8 +144,8 @@
           class="absolute inset-0 size-full touch-none"
           onpointerdown={start}
           onpointermove={move}
-          onpointerup={() => (current = null)}
-          onpointercancel={() => (current = null)}
+          onpointerup={end}
+          onpointercancel={end}
         ></canvas>
         <div
           class="pointer-events-none absolute inset-x-[8%] bottom-[30%] border-t-2 border-line-strong"
