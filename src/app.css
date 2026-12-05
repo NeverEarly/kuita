@@ -51,6 +51,24 @@
   --color-tab-on-text: #18181b;
 
   --shadow-tab: 0 1px 2px rgb(24 24 27 / 0.12);
+
+  /* Motion: things arrive on a long ease-out and leave faster on an ease-in. */
+  --ease-arrive: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-leave: cubic-bezier(0.4, 0, 1, 1);
+  --animate-panel-in: panel-in 180ms var(--ease-arrive);
+  --animate-field-flash: field-flash 900ms var(--ease-arrive);
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+    }
+  }
+  /* Ends on the field's own ring, whatever state it is in. */
+  @keyframes field-flash {
+    from {
+      box-shadow: 0 0 0 6px color-mix(in srgb, var(--color-danger) 35%, transparent);
+    }
+  }
 }
 
 /* Lifts the receipt off the canvas. A utility, because a two-part drop-shadow theme value
@@ -90,8 +108,22 @@
 @utility group-head {
   @apply flex items-center gap-2.5 text-[13px] leading-5 font-semibold text-ink after:h-px after:flex-1 after:bg-line;
 }
+/* Buttons give a little under the finger. */
+@utility press {
+  transition-property: color, background-color, border-color, scale;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-arrive);
+  &:active {
+    scale: 0.97;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active {
+      scale: none;
+    }
+  }
+}
 @utility btn {
-  @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold whitespace-nowrap transition-colors outline-none focus-visible:ring-3 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-45;
+  @apply inline-flex h-9 press items-center justify-center gap-1.5 rounded-lg px-3 text-sm font-semibold whitespace-nowrap outline-none focus-visible:ring-3 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-45;
 }
 @utility btn-quiet {
   @apply btn border border-line bg-field text-ink hover:border-line-strong hover:bg-well;
@@ -106,22 +138,23 @@
   @apply btn text-muted hover:bg-well hover:text-ink;
 }
 @utility btn-mini {
-  @apply inline-flex h-7 items-center gap-1 rounded-md border border-line bg-field px-2 text-xs font-semibold text-ink outline-none hover:border-line-strong hover:bg-well focus-visible:ring-3 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-45;
+  @apply inline-flex h-7 press items-center gap-1 rounded-md border border-line bg-field px-2 text-xs font-semibold text-ink outline-none hover:border-line-strong hover:bg-well focus-visible:ring-3 focus-visible:ring-accent/40 disabled:pointer-events-none disabled:opacity-45;
 }
 /* Compact button inside a list row (signature and stamp). */
 @utility btn-row {
   @apply btn-quiet h-7 gap-1 px-2 text-[13px];
 }
 @utility btn-icon {
-  @apply inline-flex size-8 items-center justify-center rounded-md text-subtle transition-colors outline-none hover:bg-well hover:text-ink focus-visible:ring-3 focus-visible:ring-accent/40;
+  @apply inline-flex size-8 press items-center justify-center rounded-md text-subtle outline-none hover:bg-well hover:text-ink focus-visible:ring-3 focus-visible:ring-accent/40;
 }
 @utility link {
   @apply font-semibold text-accent-text outline-none hover:underline focus-visible:underline;
 }
+/* The white pill under the active tab is a separate element (SectionTabs) so it can slide. */
 @utility tab {
-  @apply h-8 rounded-md px-3 text-sm font-semibold text-muted transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-accent/40;
+  @apply relative h-8 rounded-md px-3 text-sm font-semibold text-muted transition-colors outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-accent/40;
   &[data-state="active"] {
-    @apply bg-tab-on text-tab-on-text shadow-tab;
+    @apply text-tab-on-text;
   }
 }
 @utility menu-item {
@@ -146,6 +179,116 @@
 }
 @utility sheet-title {
   @apply px-2.5 pb-2 text-[15px] font-bold;
+}
+
+/* Overlay motion. While an overlay mounts or unmounts, Bits UI sets data-starting-style or
+   data-ending-style on it and waits for the transition before removing it. With reduced
+   motion, everything only fades. */
+@utility motion-fade {
+  transition: opacity 220ms var(--ease-arrive);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+  }
+  &[data-ending-style] {
+    transition-duration: 160ms;
+    transition-timing-function: var(--ease-leave);
+  }
+}
+/* Bottom sheet: slides up from the screen edge. */
+@utility motion-sheet {
+  transition:
+    transform 320ms var(--ease-arrive),
+    opacity 320ms var(--ease-arrive);
+  &[data-starting-style],
+  &[data-ending-style] {
+    transform: translateY(100%);
+  }
+  &[data-ending-style] {
+    transition-duration: 200ms;
+    transition-timing-function: var(--ease-leave);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &[data-starting-style],
+    &[data-ending-style] {
+      transform: none;
+      opacity: 0;
+    }
+  }
+}
+/* Menus, pickers and PC dialogs: grow out of where they were opened from. */
+@utility motion-pop {
+  transform-origin: var(--bits-floating-transform-origin, center);
+  transition:
+    transform 200ms var(--ease-arrive),
+    opacity 200ms var(--ease-arrive);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  &[data-ending-style] {
+    transition-duration: 130ms;
+    transition-timing-function: var(--ease-leave);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transform: none !important;
+  }
+}
+/* Alert dialogs: pop on PC, bottom sheet on HP. */
+@utility motion-dialog {
+  @apply motion-pop;
+  @variant hp {
+    transition:
+      transform 320ms var(--ease-arrive),
+      opacity 320ms var(--ease-arrive);
+    &[data-starting-style],
+    &[data-ending-style] {
+      opacity: 1;
+      transform: translateY(100%);
+    }
+    &[data-ending-style] {
+      transition-duration: 200ms;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      &[data-starting-style],
+      &[data-ending-style] {
+        opacity: 0;
+      }
+    }
+  }
+}
+/* Full-screen pages (signature pad): rise a little and fade. */
+@utility motion-page {
+  transition:
+    transform 280ms var(--ease-arrive),
+    opacity 280ms var(--ease-arrive);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  &[data-ending-style] {
+    transition-duration: 180ms;
+    transition-timing-function: var(--ease-leave);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transform: none !important;
+  }
+}
+
+/* An alert dialog opened from the HP preview sheet takes its place: the preview slides
+   away while the dialog is open and comes back once the dialog has left. The preview's
+   scrim stays, so the screen does not darken twice. */
+body:has([data-alert]:is([data-state="open"], [data-ending-style])) [data-preview-sheet] {
+  transform: translateY(100%);
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+    opacity: 0;
+  }
+}
+body:has([data-preview-sheet]) [data-alert-scrim] {
+  background: transparent;
 }
 
 /* Floating scrollbar thumb (PC only; touch devices keep their native overlay bars). */

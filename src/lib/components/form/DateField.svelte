@@ -6,6 +6,7 @@
   import { t } from "$lib/i18n";
   import { fieldId } from "../app.svelte";
   import { phone } from "../media.svelte";
+  import { scrimIn, scrimOut } from "../motion";
 
   const text = t.ui.date;
   const id = fieldId("date");
@@ -37,13 +38,18 @@
     </Popover.Trigger>
     <Popover.Portal>
       {#if phone.current}
-        {#if open}<div class="scrim"></div>{/if}
-        <Popover.ContentStatic class="sheet-panel">
+        {#if open}<div class="scrim" in:scrimIn out:scrimOut></div>{/if}
+        <Popover.ContentStatic class="sheet-panel motion-sheet">
           <p class="sheet-title">{t.ui.fields.date}</p>
           {@render calendar("mx-auto w-full max-w-[340px]")}
         </Popover.ContentStatic>
       {:else}
-        <Popover.Content align="start" sideOffset={6} collisionPadding={8} class="popover-panel">
+        <Popover.Content
+          align="start"
+          sideOffset={6}
+          collisionPadding={8}
+          class="popover-panel motion-pop"
+        >
           {@render calendar("w-[272px]")}
         </Popover.Content>
       {/if}

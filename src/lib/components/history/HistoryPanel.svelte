@@ -1,17 +1,20 @@
 <script lang="ts">
   import { Archive, RotateCcwClock, Lock, Search, Trash } from "@lucide/svelte";
-  import type { Component } from "svelte";
+  import { tick, type Component } from "svelte";
   import { editor, type SavedReceipt } from "$lib/editor/editor.svelte";
   import { matchesQuery } from "$lib/editor/history-search";
   import { reminder } from "$lib/export/reminder.svelte";
   import { t } from "$lib/i18n";
   import { app } from "../app.svelte";
+  import { collapse } from "../motion";
   import AppDialog from "../overlay/AppDialog.svelte";
   import ScrollArea from "../ScrollArea.svelte";
   import BackupMenu from "./BackupMenu.svelte";
   import HistoryRow from "./HistoryRow.svelte";
 
   interface MonthGroup {
+    /** Stable while rows of the group are deleted, so the rest can close up. */
+    key: string;
     month: string;
     entries: SavedReceipt[];
   }
@@ -25,19 +28,39 @@
   /** Newest first (U15), with a heading whenever the month changes. */
   const groups = $derived.by(() => {
     const result: MonthGroup[] = [];
+    const runs: Record<string, number> = {};
     for (const entry of editor.history) {
       if (!matchesQuery(entry, query)) continue;
       const month = entry.date.slice(0, 7);
       const last = result.at(-1);
-      if (last?.month === month) last.entries.push(entry);
-      else result.push({ month, entries: [entry] });
+      if (last?.month === month) {
+        last.entries.push(entry);
+        continue;
+      }
+      // A month can come back further down (the list follows save order), so count its runs.
+      const run = runs[month] ?? 0;
+      runs[month] = run + 1;
+      result.push({ key: `${month}#${run}`, month, entries: [entry] });
     }
     return result;
   });
 
+  /** Only a deleted row closes up; rows a search hides just go. */
+  let removedId = $state<string | null>(null);
+
   function askDelete(entry: SavedReceipt): void {
     deleting = entry;
     deleteOpen = true;
+  }
+
+  async function confirmDelete(): Promise<void> {
+    deleteOpen = false;
+    if (!deleting) return;
+    const { id } = deleting;
+    // The row must know it is collapsing before it leaves the list.
+    removedId = id;
+    await tick();
+    app.deleteReceipt(id);
   }
 </script>
 
@@ -71,6 +94,7 @@
     </div>
     {#if reminder.bannerVisible}
       <div
+        transition:collapse
         class="flex items-center gap-2.5 rounded-lg bg-accent-soft py-1.5 pr-1.5 pl-3 text-[13px] leading-snug"
       >
         <Archive class="size-4 shrink-0 text-accent-text" aria-hidden="true" />
@@ -108,8 +132,12 @@
         {:else if groups.length === 0}
           {@render emptyState(Search, text.noMatchTitle, text.noMatchBody(query.trim()))}
         {:else}
-          {#each groups as group, index (group.entries[0]?.id)}
-            <section>
+          {#each groups as group, index (group.key)}
+            <section
+              out:collapse={{
+                enabled: group.entries.length === 1 && group.entries[0]?.id === removedId,
+              }}
+            >
               <h3
                 class={[
                   "px-2.5 pb-0.5 text-[11.5px] font-semibold text-subtle",
@@ -121,6 +149,7 @@
               <ul>
                 {#each group.entries as entry (entry.id)}
                   <HistoryRow
+                    collapsing={entry.id === removedId}
                     {entry}
                     current={entry.id === editor.editingId}
                     onOpen={() => {
@@ -159,14 +188,7 @@
     <button type="button" class="btn-quiet" onclick={() => (deleteOpen = false)}>
       {t.ui.cancel}
     </button>
-    <button
-      type="button"
-      class="btn-danger"
-      onclick={() => {
-        deleteOpen = false;
-        if (deleting) app.deleteReceipt(deleting.id);
-      }}
-    >
+    <button type="button" class="btn-danger" onclick={confirmDelete}>
       <Trash class="size-4" aria-hidden="true" />{text.delete}
     </button>
   {/snippet}

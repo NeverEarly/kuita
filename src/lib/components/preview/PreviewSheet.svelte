@@ -19,8 +19,12 @@
   }}
 >
   <Dialog.Portal>
-    <Dialog.Overlay class="scrim" />
-    <Dialog.Content class="fixed inset-x-0 bottom-0 z-40 rounded-t-2xl bg-bg pt-3 outline-none">
+    <Dialog.Overlay class="scrim motion-fade" />
+    <!-- data-preview-sheet: slides away while an alert dialog is open (app.css). -->
+    <Dialog.Content
+      data-preview-sheet
+      class="fixed inset-x-0 bottom-0 z-40 motion-sheet rounded-t-2xl bg-bg pt-3 outline-none"
+    >
       <div class="flex items-center gap-2 px-4 pb-2">
         <Dialog.Title class="text-[15px] font-bold">{t.ui.toolbar.preview}</Dialog.Title>
         <SaveStatus class="text-[11.5px]" />

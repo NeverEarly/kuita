@@ -1,7 +1,7 @@
 <script lang="ts">
   import { Plus, Save } from "@lucide/svelte";
   import { Tabs } from "bits-ui";
-  import { app, type Tab } from "$lib/components/app.svelte";
+  import { app } from "$lib/components/app.svelte";
   import DownloadMenu from "$lib/components/DownloadMenu.svelte";
   import ReceiptForm from "$lib/components/form/ReceiptForm.svelte";
   import { phone } from "$lib/components/media.svelte";
@@ -13,12 +13,16 @@
   import PreviewSheet from "$lib/components/preview/PreviewSheet.svelte";
   import SaveStatus from "$lib/components/SaveStatus.svelte";
   import ScrollArea from "$lib/components/ScrollArea.svelte";
+  import SectionTabs from "$lib/components/SectionTabs.svelte";
   import { editor } from "$lib/editor/editor.svelte";
   import { t } from "$lib/i18n";
 
-  const TABS: readonly Tab[] = ["form", "look", "history"];
   const logo = `${import.meta.env.BASE_URL}logo.svg`;
   const toolbar = t.ui.toolbar;
+
+  /** The panel fades in on a tab switch, not on the first paint. */
+  let switched = $state(false);
+  const panel = $derived(["min-h-0 flex-1", switched && "animate-panel-in"]);
 
   // The HP sheet has no place in the PC layout.
   $effect(() => {
@@ -28,7 +32,10 @@
 
 <Tabs.Root
   bind:value={app.tab}
-  onValueChange={() => (editor.selectedArtwork = null)}
+  onValueChange={() => {
+    editor.selectedArtwork = null;
+    switched = true;
+  }}
   class="flex h-dvh flex-col overflow-hidden"
 >
   <header
@@ -39,14 +46,7 @@
         <img src={logo} alt="" class="size-7 rounded-[22%]" />
         <span class="text-[17px] font-bold tracking-tight">{t.ui.appName}</span>
       </div>
-      <Tabs.List
-        class="flex gap-1 rounded-lg bg-tab p-1 hp:order-last hp:mb-2 hp:w-full"
-        aria-label={t.ui.sectionsLabel}
-      >
-        {#each TABS as tab (tab)}
-          <Tabs.Trigger value={tab} class="tab hp:flex-1">{t.ui.tabs[tab]}</Tabs.Trigger>
-        {/each}
-      </Tabs.List>
+      <SectionTabs />
     </div>
     <div class="ml-auto flex items-center gap-2">
       <SaveStatus class="mr-2 text-xs hp:mr-1 hp:text-[11.5px]" />
@@ -75,12 +75,12 @@
 
   <div class="flex min-h-0 flex-1">
     <aside class="flex w-[400px] shrink-0 flex-col hp:w-full">
-      <Tabs.Content value="form" class="min-h-0 flex-1">
+      <Tabs.Content value="form" class={panel}>
         <ScrollArea><ReceiptForm /></ScrollArea>
       </Tabs.Content>
       <!-- Tampilan is filled in the next stage. -->
-      <Tabs.Content value="look" class="min-h-0 flex-1" />
-      <Tabs.Content value="history" class="min-h-0 flex-1"><HistoryPanel /></Tabs.Content>
+      <Tabs.Content value="look" class={panel} />
+      <Tabs.Content value="history" class={panel}><HistoryPanel /></Tabs.Content>
     </aside>
 
     {#if !phone.current}

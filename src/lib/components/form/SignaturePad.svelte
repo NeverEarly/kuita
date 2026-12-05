@@ -92,7 +92,7 @@
 
 <Dialog.Root bind:open>
   <Dialog.Portal>
-    <Dialog.Content class="fixed inset-0 z-40 flex flex-col bg-bg outline-none">
+    <Dialog.Content class="fixed inset-0 z-40 flex motion-page flex-col bg-bg outline-none">
       <div class="flex h-14 shrink-0 items-center gap-2 border-b border-line px-4 hp:h-12 hp:px-3">
         <Dialog.Close class="btn-icon text-muted" aria-label={t.ui.close}>
           <X class="size-5" aria-hidden="true" />

@@ -13,7 +13,7 @@ import { reminder } from "$lib/export/reminder.svelte";
 import { saveFile } from "$lib/export/save-file";
 import { t, type RequiredField } from "$lib/i18n";
 import { templates } from "$lib/templates";
-import { phone } from "./media.svelte";
+import { phone, reducedMotion } from "./media.svelte";
 import { toasts } from "./overlay/toasts.svelte";
 
 export type Tab = "form" | "look" | "history";
@@ -167,9 +167,32 @@ class AppState {
   async #focus(field: RequiredField, scroll = false): Promise<void> {
     await tick();
     const element = document.getElementById(fieldId(field));
-    element?.focus({ preventScroll: scroll });
-    if (scroll) element?.scrollIntoView({ block: "center", behavior: "smooth" });
+    if (!element) return;
+    element.focus({ preventScroll: scroll });
+    if (!scroll) return;
+    element.scrollIntoView({
+      block: "center",
+      behavior: reducedMotion.current ? "auto" : "smooth",
+    });
+    flash(element);
   }
+}
+
+/** One pulse of the field's error ring, so the eye finds the field a dialog sent it to. */
+function flash(element: HTMLElement): void {
+  const name = "animate-field-flash";
+  element.classList.remove(name);
+  // A frame without the class restarts the pulse when the same field is flashed again.
+  requestAnimationFrame(() => {
+    element.classList.add(name);
+  });
+  element.addEventListener(
+    "animationend",
+    () => {
+      element.classList.remove(name);
+    },
+    { once: true },
+  );
 }
 
 export const app = new AppState();

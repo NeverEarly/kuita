@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { flip } from "svelte/animate";
+  import { flipDuration, leave, rise } from "../motion";
   import { toasts } from "./toasts.svelte";
 </script>
 
@@ -8,6 +10,9 @@
 >
   {#each toasts.items as toast (toast.id)}
     <div
+      in:rise
+      out:leave
+      animate:flip={{ duration: flipDuration() }}
       class="pointer-events-auto flex max-w-[460px] items-center gap-2.5 rounded-xl bg-ink py-2.5 pr-2 pl-3.5 text-sm text-white shadow-[0_12px_32px_rgb(24_24_27/0.25)] hp:w-full"
     >
       <toast.icon class="size-4 shrink-0 text-accent-light" aria-hidden="true" />

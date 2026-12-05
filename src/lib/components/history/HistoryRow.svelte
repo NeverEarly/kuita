@@ -3,6 +3,7 @@
   import type { SavedReceipt } from "$lib/editor/editor.svelte";
   import { t } from "$lib/i18n";
   import { phone } from "../media.svelte";
+  import { collapse } from "../motion";
   import MenuEntry from "../overlay/MenuEntry.svelte";
   import ResponsiveMenu from "../overlay/ResponsiveMenu.svelte";
 
@@ -10,17 +11,24 @@
     entry: SavedReceipt;
     /** The receipt open in the form. */
     current: boolean;
+    /** The row was just deleted and closes up as it leaves. */
+    collapsing?: boolean;
     onOpen: () => void;
     onDelete: () => void;
   }
 
-  let { entry, current, onOpen, onDelete }: Props = $props();
+  let { entry, current, collapsing = false, onOpen, onDelete }: Props = $props();
 
   const text = t.ui.history;
   const day = $derived(Number(entry.date.slice(8, 10)));
 </script>
 
-<li class={["group relative rounded-lg", current ? "bg-accent-soft" : "hover:bg-well"]}>
+<!-- data-collapsing keeps `collapsing` read by the template, so the outro sees its new value. -->
+<li
+  out:collapse={{ enabled: collapsing }}
+  data-collapsing={collapsing || undefined}
+  class={["group relative rounded-lg", current ? "bg-accent-soft" : "hover:bg-well"]}
+>
   <button
     type="button"
     class="flex w-full items-center gap-3 rounded-lg py-1.5 pr-2 pl-1 text-left outline-none focus-visible:ring-3 focus-visible:ring-accent/40 hp:pr-10"

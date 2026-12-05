@@ -2,6 +2,7 @@
   import { DropdownMenu } from "bits-ui";
   import type { Snippet } from "svelte";
   import { phone } from "../media.svelte";
+  import { scrimIn, scrimOut } from "../motion";
 
   interface Props {
     open?: boolean;
@@ -26,8 +27,8 @@
   </DropdownMenu.Trigger>
   <DropdownMenu.Portal>
     {#if phone.current}
-      {#if open}<div class="scrim"></div>{/if}
-      <DropdownMenu.ContentStatic class="sheet-panel">
+      {#if open}<div class="scrim" in:scrimIn out:scrimOut></div>{/if}
+      <DropdownMenu.ContentStatic class="sheet-panel motion-sheet">
         <p class="sheet-title">{title}</p>
         {@render children()}
       </DropdownMenu.ContentStatic>
@@ -36,7 +37,7 @@
         {align}
         sideOffset={6}
         collisionPadding={8}
-        class="popover-panel min-w-60"
+        class="popover-panel min-w-60 motion-pop"
       >
         <p class="px-2.5 pt-1 pb-1 text-xs font-semibold text-muted">{title}</p>
         {@render children()}
