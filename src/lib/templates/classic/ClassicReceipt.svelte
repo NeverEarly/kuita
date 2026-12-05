@@ -20,10 +20,9 @@
   const money = L.money;
   const valueWidth = L.contentRight - L.valueX;
 
-  // Money box: a slanted tab behind "Rp" and a slanted band behind the amount.
+  // Money box: one band; a darker slanted tab behind "Rp", the lighter rest holds the amount.
   const moneyBottom = money.y + money.height;
   const moneyTabPath = `M${money.x} ${money.y + 14} H${money.x + 122} L${money.x + 98} ${moneyBottom - 14} H${money.x} Z`;
-  const moneyBandPath = `M${money.x + 132} ${money.y + 24} H${money.x + money.width - 8} L${money.x + money.width - 32} ${moneyBottom - 22} H${money.x + 106} Z`;
 
   const titleText = $derived(data.title.toUpperCase());
   const titleSize = $derived(
@@ -199,7 +198,7 @@
     rx="6"
     fill={palette.box}
   />
-  {#if underline.dash && words.lines.length < 2}
+  {#if words.lines.length < 2}
     {@render rule(
       L.wordsBox.x + 10,
       L.wordsBox.x + L.wordsBox.width - 10,
@@ -283,7 +282,6 @@
     fill={palette.boxLight}
   />
   <path d={moneyTabPath} fill={palette.box} />
-  <path d={moneyBandPath} fill={palette.box} />
   <rect
     x={money.x}
     y={money.y + money.height - 11.5}
@@ -308,8 +306,5 @@
   >
     {t.receipt.currency}
   </text>
-  {#if underline.dash && !moneyText}
-    {@render rule(money.x + 130, money.x + money.width - 45, money.y + 90)}
-  {/if}
   {@render hand(moneyText, money.x + 150, money.y + 82, moneySize)}
 </svg>
