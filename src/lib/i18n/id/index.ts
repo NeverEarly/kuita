@@ -193,7 +193,7 @@ export const id: Locale = {
       use: "Pakai",
     },
 
-    validation: { title: "Lengkapi isian dulu", intro: "Isian berikut masih kosong:" },
+    validation: { title: "Kuitansi belum lengkap", intro: "Kolom berikut belum diisi:" },
     unsaved: {
       title: "Perubahan belum disimpan",
       body: "Kuitansi ini punya perubahan yang belum masuk riwayat.",
