@@ -35,13 +35,15 @@
   });
 </script>
 
+<!-- Pinned to the viewport rather than sized with h-dvh: an installed Android app can resolve
+     dvh before its window settles on launch, leaving the bottom bar below the screen. -->
 <Tabs.Root
   bind:value={app.tab}
   onValueChange={() => {
     editor.selectedArtwork = null;
     switched = true;
   }}
-  class="flex h-dvh flex-col overflow-hidden"
+  class="fixed inset-0 flex flex-col overflow-hidden"
 >
   <header
     class="flex h-14 shrink-0 items-center gap-4 pr-4 pl-5 hp:h-auto hp:flex-wrap hp:gap-x-2 hp:gap-y-0 hp:px-4"
