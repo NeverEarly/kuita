@@ -22,6 +22,12 @@ export function nextSequence(lastSequence: number, isTaken: (sequence: number) =
   return sequence;
 }
 
+/** The code segment of a number in the K4 shape, or null for any other number. */
+export function numberCode(number: string): string | null {
+  const parts = number.split("/");
+  return parts.length === 4 ? (parts[1] ?? null) : null;
+}
+
 /**
  * When the typed number differs from the automatic one only in its code segment, returns that
  * code (trimmed, possibly empty). Returns null for any other edit, which makes the number manual.

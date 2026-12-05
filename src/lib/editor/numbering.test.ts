@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { editedCode, formatNumber, nextSequence } from "./numbering";
+import { editedCode, formatNumber, nextSequence, numberCode } from "./numbering";
 
 describe("formatNumber", () => {
   it("pads the sequence and uses a Roman month", () => {
@@ -36,5 +36,15 @@ describe("editedCode", () => {
     expect(editedCode("023/KUI/XII/2025", 23, 2026, 12)).toBeNull();
     expect(editedCode("023/KUI/XII", 23, 2026, 12)).toBeNull();
     expect(editedCode("A-1", 23, 2026, 12)).toBeNull();
+  });
+});
+
+describe("numberCode", () => {
+  it("reads the code segment", () => {
+    expect(numberCode("023/INV/XII/2026")).toBe("INV");
+  });
+
+  it("returns null for a number in another shape", () => {
+    expect(numberCode("A-17")).toBeNull();
   });
 });

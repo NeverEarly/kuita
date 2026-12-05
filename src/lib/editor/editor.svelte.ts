@@ -10,7 +10,9 @@ import {
   type TemplateId,
 } from "$lib/templates";
 import { todayIso, yearMonth } from "./dates";
-import { editedCode, formatNumber, nextSequence } from "./numbering";
+import type { BackupFile, MergeResult } from "$lib/export/backup-file";
+import { mergeReceipts } from "$lib/export/backup-file";
+import { editedCode, formatNumber, nextSequence, numberCode } from "./numbering";
 
 /** Text limits approved with the template design (K11.8). */
 export const LIMITS = {
@@ -321,6 +323,68 @@ class Editor {
     else this.stampPlacement = placement;
   }
 
+  /** Loads a saved receipt into the form (K8); Simpan and Unduh then update it (K11.2). */
+  open(id: string): void {
+    const entry = this.history.find((item) => item.id === id);
+    if (!entry) return;
+    this.form = {
+      title: entry.title,
+      number: entry.number,
+      from: entry.from,
+      amount: entry.amount,
+      purpose: entry.purpose,
+      city: entry.city,
+      date: entry.date,
+      receiver: entry.receiver,
+    };
+    this.numberAuto = entry.numberAuto;
+    this.sequence = entry.sequence ?? 0;
+    this.templateId = entry.templateId;
+    this.colors[entry.templateId] = entry.colorId;
+    this.signature = entry.signature;
+    this.signaturePlacement = entry.signaturePlacement;
+    this.stamp = entry.stamp;
+    this.stampPlacement = entry.stampPlacement;
+    this.editingId = entry.id;
+    this.#pendingCode = null;
+    this.invalid.clear();
+    this.selectedArtwork = null;
+    this.#markClean();
+  }
+
+  /** Deletes a saved receipt; deleting the open one clears the form (K11.5). */
+  remove(id: string): void {
+    this.history = this.history.filter((entry) => entry.id !== id);
+    if (this.editingId === id) this.reset();
+  }
+
+  /**
+   * Adds the receipts of a backup file (K9). Numbering continues after the highest automatic
+   * number (K11.4). The file's code is used only while the user has not set one (K11.10).
+   */
+  importBackup(file: BackupFile): MergeResult {
+    const wasDirty = this.dirty;
+    const result = mergeReceipts(this.history, file.receipts);
+    this.history = result.history;
+    for (const [year, sequence] of Object.entries(file.counters)) {
+      this.#raiseCounter(Number(year), sequence);
+    }
+    for (const entry of result.history) {
+      if (entry.sequence !== null) this.#raiseCounter(yearMonth(entry.date).year, entry.sequence);
+    }
+    if (this.code === t.receipt.defaultCode && file.code) this.code = file.code;
+
+    // The open receipt was changed on another device: show that version unless the form has
+    // edits of its own, which the next save keeps.
+    if (this.editingId && result.replaced.has(this.editingId) && !wasDirty) {
+      this.open(this.editingId);
+    } else {
+      this.#recomputeNumber();
+      if (!wasDirty) this.#markClean();
+    }
+    return result;
+  }
+
   /** Saves into history; the same receipt keeps one history row (K11.2). Returns true when new. */
   save(): boolean {
     const now = Date.now();
@@ -346,12 +410,13 @@ class Editor {
       this.history = [entry, ...this.history];
       this.editingId = entry.id;
     }
-    if (this.numberAuto) {
-      const { year } = yearMonth(this.form.date);
-      this.counters[year] = Math.max(this.counters[year] ?? 0, this.sequence);
-    }
+    if (this.numberAuto) this.#raiseCounter(yearMonth(this.form.date).year, this.sequence);
     this.#markClean();
     return !existing;
+  }
+
+  #raiseCounter(year: number, sequence: number): void {
+    this.counters[year] = Math.max(this.counters[year] ?? 0, sequence);
   }
 
   #recomputeNumber(): void {
@@ -363,11 +428,16 @@ class Editor {
       entry?.numberAuto && entry.sequence !== null && yearMonth(entry.date).year === year
         ? entry.sequence
         : null;
-    this.sequence =
-      keep ??
-      nextSequence(this.counters[year] ?? 0, (sequence) =>
-        this.#numberTaken(formatNumber(sequence, this.code, year, month)),
-      );
+    if (keep !== null) {
+      // It also keeps the code it shows: a code change applies to later receipts (U28).
+      this.sequence = keep;
+      const code = numberCode(this.form.number) || this.code;
+      this.form.number = formatNumber(keep, code, year, month);
+      return;
+    }
+    this.sequence = nextSequence(this.counters[year] ?? 0, (sequence) =>
+      this.#numberTaken(formatNumber(sequence, this.code, year, month)),
+    );
     this.form.number = formatNumber(this.sequence, this.code, year, month);
   }
 

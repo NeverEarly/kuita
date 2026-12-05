@@ -43,9 +43,7 @@
 
   const fromSize = $derived(fitLine(data.from, HAND_FONT, L.valueSize, 26, valueWidth - 24));
 
-  const amountText = $derived(
-    data.amount ? `${t.receipt.currency}${t.formatAmount(data.amount)}` : "",
-  );
+  const amountText = $derived(data.amount ? t.formatMoney(data.amount) : "");
   const moneyText = $derived(data.amount ? t.formatAmount(data.amount) : "");
   const moneySize = $derived(fitLine(moneyText, HAND_FONT, 46, 30, 400));
 

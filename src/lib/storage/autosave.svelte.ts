@@ -1,4 +1,5 @@
 import { editor, type EditorDraft } from "$lib/editor/editor.svelte";
+import { reminder } from "$lib/export/reminder.svelte";
 import { Database } from "./db";
 import { diffHistory } from "./history-diff";
 
@@ -8,19 +9,21 @@ const DRAFT_DELAY_MS = 300;
 export type StorageProblem = "unavailable" | "writeFailed";
 
 /**
- * Loads what earlier visits saved into the editor, then keeps history, settings, and the
- * draft saved as they change. Without IndexedDB the app still works, in memory only.
+ * Loads what earlier visits saved into the editor, then keeps history, settings, the draft,
+ * and the export reminder saved as they change. Without IndexedDB the app still works, in memory only.
  */
 export async function startStorage(report: (problem: StorageProblem) => void): Promise<void> {
   let db: Database;
   try {
     db = await Database.open();
-    const [history, settings, draft] = await Promise.all([
+    const [history, settings, draft, reminderRecord] = await Promise.all([
       db.getReceipts(),
       db.getState("settings"),
       db.getState("draft"),
+      db.getState("reminder"),
     ]);
     editor.restore({ history, settings, draft });
+    reminder.restore(reminderRecord);
   } catch (error) {
     console.error(error);
     report("unavailable");
@@ -55,6 +58,10 @@ export async function startStorage(report: (problem: StorageProblem) => void): P
   $effect.root(() => {
     $effect(() => {
       write(db.setState("settings", editor.toSettings()));
+    });
+
+    $effect(() => {
+      write(db.setState("reminder", reminder.toRecord()));
     });
 
     let stored = editor.history;

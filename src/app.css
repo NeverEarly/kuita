@@ -43,6 +43,7 @@
   /* Accent on dark surfaces such as toasts. */
   --color-accent-light: #c4b5fd;
   --color-danger: #dc2626;
+  --color-danger-hover: #b91c1c;
   --color-danger-soft: #fef2f2;
   --color-warn: #b45309;
   --color-tab: #f1f1f3;
@@ -64,8 +65,9 @@
   }
 }
 
-/* Phone layout below 760px; "narrow" PC widths drop toolbar labels. */
+/* Phone layout below 760px, PC layout from 760px; "narrow" PC widths drop toolbar labels. */
 @custom-variant hp (@media (width < 760px));
+@custom-variant pc (@media (width >= 760px));
 @custom-variant narrow (@media (760px <= width < 1080px));
 
 @utility field {
@@ -85,6 +87,9 @@
 }
 @utility btn-main {
   @apply btn bg-accent text-white hover:bg-accent-hover;
+}
+@utility btn-danger {
+  @apply btn bg-danger text-white hover:bg-danger-hover;
 }
 @utility btn-ghost {
   @apply btn text-muted hover:bg-well hover:text-ink;

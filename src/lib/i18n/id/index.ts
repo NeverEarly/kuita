@@ -16,16 +16,53 @@ const MONTHS = [
   "Desember",
 ];
 
+const MONTHS_SHORT = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "Mei",
+  "Jun",
+  "Jul",
+  "Agu",
+  "Sep",
+  "Okt",
+  "Nov",
+  "Des",
+];
+const WEEKDAYS_SHORT = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
+
+/** Parts of an ISO yyyy-mm-dd date; the month is 1-12. */
+function dateParts(isoDate: string): { year: number; month: number; day: number } {
+  const [year = 0, month = 1, day = 1] = isoDate.split("-").map(Number);
+  return { year, month, day };
+}
+
+const CURRENCY = "Rp";
+
 const amountFormat = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 });
 
 export const id: Locale = {
   code: "id-ID",
   weekStartsOn: 1,
   formatAmount: (amount) => amountFormat.format(amount),
+  formatMoney: (amount) => `${CURRENCY}${amountFormat.format(amount)}`,
   formatDate: (isoDate) => {
     if (!isoDate) return "";
-    const [year = 0, month = 1, day = 1] = isoDate.split("-").map(Number);
+    const { year, month, day } = dateParts(isoDate);
     return `${day} ${MONTHS[month - 1] ?? ""} ${year}`;
+  },
+  formatShortDate: (isoDate) => {
+    const { year, month, day } = dateParts(isoDate);
+    return `${day} ${MONTHS_SHORT[month - 1] ?? ""} ${year}`;
+  },
+  formatMonth: (isoDate) => {
+    const { year, month } = dateParts(isoDate);
+    return `${MONTHS[month - 1] ?? ""} ${year}`;
+  },
+  weekdayShort: (isoDate) => {
+    const { year, month, day } = dateParts(isoDate);
+    return WEEKDAYS_SHORT[new Date(year, month - 1, day).getDay()] ?? "";
   },
   amountInWords,
 
@@ -33,7 +70,7 @@ export const id: Locale = {
     defaultTitle: "KUITANSI",
     defaultCode: "KUI",
     numberPrefix: "No.",
-    currency: "Rp",
+    currency: CURRENCY,
     fromLabel: "Telah terima dari",
     amountLabel: "Uang sejumlah",
     amountInWordsLabel: "Terbilang",
@@ -150,6 +187,51 @@ export const id: Locale = {
       saveFirst: "Simpan dulu",
     },
     saved: "Kuitansi tersimpan",
+
+    history: {
+      searchLabel: "Cari kuitansi",
+      searchPlaceholder: "Cari nama, nomor, keterangan, jumlah",
+      emptyTitle: "Belum ada kuitansi",
+      emptyBody: "Kuitansi yang disimpan atau diunduh muncul di sini.",
+      noMatchTitle: "Tidak ditemukan",
+      noMatchBody: (query) => `Tidak ada kuitansi yang cocok dengan “${query}”.`,
+      openNow: ", sedang dibuka",
+      actionsLabel: (number) => `Aksi untuk ${number}`,
+      deleteLabel: (number) => `Hapus ${number}`,
+      delete: "Hapus",
+      opened: (number) => `${number} dibuka`,
+      toForm: "Ke form",
+      deleteTitle: "Hapus kuitansi ini?",
+      deleteBody: "Kuitansi dihapus dari riwayat dan tidak bisa dikembalikan.",
+      deleted: "Kuitansi dihapus",
+    },
+
+    backup: {
+      title: "Cadangan",
+      buttonHint: "Cadangan: export dan import",
+      nothingToExport: "Belum ada kuitansi untuk di-export.",
+      count: (count) => `${count} kuitansi`,
+      notExported: "belum di-export.",
+      lastExport: (date) => `Export terakhir ${date}.`,
+      neverExported: "Belum pernah di-export.",
+      export: {
+        label: "Export semua riwayat",
+        hint: "Satu file .json, bisa dibuka di perangkat lain",
+      },
+      import: { label: "Import dari file", hint: "Ditambahkan tanpa menghapus riwayat yang ada" },
+      exported: (count) => `${count} kuitansi di-export`,
+      reminder: (count) => `${count} kuitansi baru sejak export terakhir.`,
+      later: "Nanti",
+      exportNow: "Export",
+      importDone: "Import selesai",
+      added: "ditambahkan",
+      updated: "diperbarui",
+      skipped: "dilewati",
+      importNote:
+        "Data lama tetap ada. Jika kuitansi yang sama punya isi berbeda, versi yang terakhir diubah yang dipakai.",
+      importFailed: "File tidak bisa di-import",
+      importFailedBody: "File rusak atau bukan hasil export Kuita. Riwayat tidak berubah.",
+    },
 
     downloadMenu: {
       title: "Unduh sebagai",

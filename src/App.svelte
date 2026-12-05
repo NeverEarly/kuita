@@ -5,6 +5,7 @@
   import DownloadMenu from "$lib/components/DownloadMenu.svelte";
   import ReceiptForm from "$lib/components/form/ReceiptForm.svelte";
   import { phone } from "$lib/components/media.svelte";
+  import HistoryPanel from "$lib/components/history/HistoryPanel.svelte";
   import FlowDialogs from "$lib/components/overlay/FlowDialogs.svelte";
   import Toaster from "$lib/components/overlay/Toaster.svelte";
   import EditablePreview from "$lib/components/preview/EditablePreview.svelte";
@@ -77,9 +78,9 @@
       <Tabs.Content value="form" class="min-h-0 flex-1">
         <ScrollArea><ReceiptForm /></ScrollArea>
       </Tabs.Content>
-      <!-- Tampilan and Riwayat are filled in the next stages. -->
+      <!-- Tampilan is filled in the next stage. -->
       <Tabs.Content value="look" class="min-h-0 flex-1" />
-      <Tabs.Content value="history" class="min-h-0 flex-1" />
+      <Tabs.Content value="history" class="min-h-0 flex-1"><HistoryPanel /></Tabs.Content>
     </aside>
 
     {#if !phone.current}

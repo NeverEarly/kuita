@@ -1,7 +1,18 @@
-import { Check } from "@lucide/svelte";
+import { Archive, Check, Download, FileText, Trash } from "@lucide/svelte";
 import { tick } from "svelte";
+import { todayIso } from "$lib/editor/dates";
 import { editor } from "$lib/editor/editor.svelte";
+import {
+  backupFileName,
+  createBackup,
+  parseBackup,
+  type KnownDesigns,
+  type MergeResult,
+} from "$lib/export/backup-file";
+import { reminder } from "$lib/export/reminder.svelte";
+import { saveFile } from "$lib/export/save-file";
 import { t, type RequiredField } from "$lib/i18n";
+import { templates } from "$lib/templates";
 import { phone } from "./media.svelte";
 import { toasts } from "./overlay/toasts.svelte";
 
@@ -9,6 +20,10 @@ export type Tab = "form" | "look" | "history";
 
 /** Element id of a form field, so dialogs can send focus to it. */
 export const fieldId = (field: RequiredField): string => `field-${field}`;
+
+const KNOWN_DESIGNS: KnownDesigns = Object.fromEntries(
+  templates.map((template) => [template.id, template.colors.map((color) => color.id)]),
+);
 
 /** App-wide UI state and the actions behind the toolbar buttons. */
 class AppState {
@@ -30,8 +45,7 @@ class AppState {
 
   save(): boolean {
     if (!this.requireValid()) return false;
-    editor.save();
-    toasts.show(t.ui.saved, Check);
+    this.#store();
     return true;
   }
 
@@ -40,8 +54,51 @@ class AppState {
    * PNG and PDF files come with the export stage; until then the choice only saves.
    */
   download(): void {
-    editor.save();
-    toasts.show(t.ui.saved, Check);
+    this.#store();
+  }
+
+  /** Opens a saved receipt in the form; the tab stays on Riwayat (K8, K11.12). */
+  openReceipt(id: string): void {
+    if (id === editor.editingId) return;
+    this.confirmDiscard(() => {
+      editor.open(id);
+      const number = editor.editing?.number;
+      if (!phone.current || number === undefined) return;
+      // On HP the form is out of sight, so offer the way there.
+      toasts.show(t.ui.history.opened(number), FileText, {
+        actions: [{ label: t.ui.history.toForm, onClick: () => (this.tab = "form") }],
+      });
+    });
+  }
+
+  /** Called after the user confirmed the delete (U17). */
+  deleteReceipt(id: string): void {
+    editor.remove(id);
+    toasts.show(t.ui.history.deleted, Trash);
+  }
+
+  exportBackup(): void {
+    const { history, code, counters } = editor;
+    const backup = createBackup({ code, counters: $state.snapshot(counters), receipts: history });
+    saveFile(
+      new Blob([JSON.stringify(backup)], { type: "application/json" }),
+      backupFileName(todayIso()),
+    );
+    reminder.markExported();
+    toasts.show(t.ui.backup.exported(history.length), Download);
+  }
+
+  /** Returns null for a file that is not a readable Kuita backup; history stays as it was. */
+  async importBackup(file: File): Promise<MergeResult | null> {
+    let text: string;
+    try {
+      text = await file.text();
+    } catch (error) {
+      console.error(error);
+      return null;
+    }
+    const backup = parseBackup(text, KNOWN_DESIGNS);
+    return backup && editor.importBackup(backup);
   }
 
   newReceipt(): void {
@@ -80,6 +137,25 @@ class AppState {
     this.previewOpen = false;
     this.tab = "form";
     void this.#focus(field, true);
+  }
+
+  #store(): void {
+    const isNew = editor.save();
+    toasts.show(t.ui.saved, Check);
+    if (!isNew || !reminder.countNewReceipt()) return;
+    const text = t.ui.backup;
+    toasts.show(text.reminder(reminder.newSinceExport), Archive, {
+      sticky: true,
+      actions: [
+        { label: text.later, muted: true },
+        {
+          label: text.exportNow,
+          onClick: () => {
+            this.exportBackup();
+          },
+        },
+      ],
+    });
   }
 
   #runAfterDiscard(): void {

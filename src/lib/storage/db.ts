@@ -2,10 +2,11 @@
  * IndexedDB access (U29): signatures and stamps are images, which would quickly fill
  * localStorage. One database with two stores:
  * - "receipts": saved receipts keyed by their id;
- * - "state": single records ("settings", "draft") keyed by name.
+ * - "state": single records ("settings", "draft", "reminder") keyed by name.
  */
 
 import type { EditorDraft, EditorSettings, SavedReceipt } from "$lib/editor/editor.svelte";
+import type { ReminderRecord } from "$lib/export/reminder.svelte";
 
 const DB_NAME = "kuita";
 const DB_VERSION = 1;
@@ -15,6 +16,7 @@ const STATE = "state";
 interface StateRecords {
   settings: EditorSettings;
   draft: EditorDraft;
+  reminder: ReminderRecord;
 }
 
 function request<T>(req: IDBRequest<T>): Promise<T> {

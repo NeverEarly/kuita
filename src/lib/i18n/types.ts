@@ -14,8 +14,16 @@ export interface Locale {
   weekStartsOn: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   /** Whole rupiah with thousands separators, e.g. 2.500.000. */
   formatAmount: (amount: number) => string;
+  /** Amount with its currency for running text, e.g. Rp2.500.000. */
+  formatMoney: (amount: number) => string;
   /** ISO yyyy-mm-dd to the long form printed on receipts. Empty input gives "". */
   formatDate: (isoDate: string) => string;
+  /** ISO yyyy-mm-dd with a short month name, e.g. 2 Okt 2026. */
+  formatShortDate: (isoDate: string) => string;
+  /** Month heading in the history list, e.g. Desember 2026. */
+  formatMonth: (isoDate: string) => string;
+  /** Short weekday name of an ISO yyyy-mm-dd date. */
+  weekdayShort: (isoDate: string) => string;
   /** Spelled-out amount for the "Terbilang" row; amount must be a whole number above 0. */
   amountInWords: (amount: number) => string;
 
@@ -112,6 +120,49 @@ export interface Locale {
     validation: { title: string; intro: string };
     unsaved: { title: string; body: string; discard: string; saveFirst: string };
     saved: string;
+
+    history: {
+      searchLabel: string;
+      searchPlaceholder: string;
+      emptyTitle: string;
+      emptyBody: string;
+      noMatchTitle: string;
+      noMatchBody: (query: string) => string;
+      /** Read by screen readers after the open row. */
+      openNow: string;
+      actionsLabel: (number: string) => string;
+      deleteLabel: (number: string) => string;
+      delete: string;
+      opened: (number: string) => string;
+      toForm: string;
+      deleteTitle: string;
+      deleteBody: string;
+      deleted: string;
+    };
+
+    backup: {
+      title: string;
+      buttonHint: string;
+      nothingToExport: string;
+      /** "10 kuitansi" is set in bold, followed by `notExported`. */
+      count: (count: number) => string;
+      notExported: string;
+      lastExport: (date: string) => string;
+      neverExported: string;
+      export: { label: string; hint: string };
+      import: { label: string; hint: string };
+      exported: (count: number) => string;
+      reminder: (count: number) => string;
+      later: string;
+      exportNow: string;
+      importDone: string;
+      added: string;
+      updated: string;
+      skipped: string;
+      importNote: string;
+      importFailed: string;
+      importFailedBody: string;
+    };
 
     downloadMenu: {
       title: string;
