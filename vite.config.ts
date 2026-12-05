@@ -4,9 +4,12 @@ import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { defineConfig } from "vitest/config";
 
-/** Package a module comes from, or undefined for app code. */
+/**
+ * Package a module comes from, or undefined for app code. The last `node_modules/` counts,
+ * so nested packages and pnpm's `.pnpm/` store still give the package itself.
+ */
 const packageOf = (id: string | null): string | undefined =>
-  id?.match(/node_modules\/(?:@[^/]+\/)?([^/]+)/)?.[1];
+  id?.match(/.*node_modules\/(?:@[^/]+\/)?([^/]+)/)?.[1];
 
 export default defineConfig({
   // Relative URLs, so one build works at any path: / on Vercel, /kuita/ on GitHub Pages.

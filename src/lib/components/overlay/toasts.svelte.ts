@@ -1,4 +1,5 @@
 import type { Component } from "svelte";
+import { t } from "$lib/i18n";
 
 export interface ToastAction {
   label: string;
@@ -41,6 +42,14 @@ class Toasts {
         actions.length ? DURATION_WITH_ACTIONS_MS : DURATION_MS,
       );
     }
+  }
+
+  /** A suggestion that stays until the user takes it or puts it off with "Nanti". */
+  offer(text: string, icon: Component, action: Required<Omit<ToastAction, "muted">>): void {
+    this.show(text, icon, {
+      sticky: true,
+      actions: [{ label: t.ui.later, muted: true }, action],
+    });
   }
 
   dismiss(id: number): void {

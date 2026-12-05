@@ -88,6 +88,7 @@ export const id: Locale = {
     privacy: "Data tersimpan di perangkat ini, tidak dikirim ke server.",
     close: "Tutup",
     cancel: "Batal",
+    later: "Nanti",
 
     toolbar: {
       newReceipt: "Buat baru",
@@ -109,13 +110,11 @@ export const id: Locale = {
     install: {
       hint: "Pasang Kuita agar bisa dibuka tanpa internet dan riwayat lebih awet.",
       iosHint: "Pasang Kuita di layar utama: Bagikan → Tambahkan ke Layar Utama.",
-      later: "Nanti",
       install: "Pasang",
       ok: "Oke",
     },
     update: {
       available: "Versi baru Kuita tersedia.",
-      later: "Nanti",
       reload: "Muat ulang",
     },
     editing: (number) => `Mengedit ${number}`,
@@ -235,7 +234,6 @@ export const id: Locale = {
       import: { label: "Import dari file", hint: "Ditambahkan tanpa menghapus riwayat yang ada" },
       exported: (count) => `${count} kuitansi di-export`,
       reminder: (count) => `${count} kuitansi baru sejak export terakhir.`,
-      later: "Nanti",
       exportNow: "Export",
       importDone: "Import selesai",
       added: "ditambahkan",

@@ -1,4 +1,5 @@
 import { Smartphone } from "@lucide/svelte";
+import { standalone } from "$lib/components/media.svelte";
 import { toasts } from "$lib/components/overlay/toasts.svelte";
 import { t } from "$lib/i18n";
 
@@ -13,8 +14,7 @@ const isIos = (): boolean =>
   (navigator.userAgent.includes("Macintosh") && navigator.maxTouchPoints > 1);
 
 const isInstalled = (): boolean =>
-  matchMedia("(display-mode: standalone)").matches ||
-  (navigator as Navigator & { standalone?: boolean }).standalone === true;
+  standalone.current || (navigator as Navigator & { standalone?: boolean }).standalone === true;
 
 /**
  * Suggests adding Kuita to the home screen (U31): an installed web app keeps its data
@@ -22,7 +22,10 @@ const isInstalled = (): boolean =>
  * has something worth keeping.
  */
 class InstallHint {
-  /** Saved between visits so the hint is never repeated. */
+  /**
+   * Saved between visits so the hint is never repeated. Without IndexedDB it comes back
+   * once per visit, like everything else that cannot be saved then.
+   */
   shown = $state(false);
   #prompt: BeforeInstallPromptEvent | null = null;
 
@@ -45,18 +48,15 @@ class InstallHint {
     const text = t.ui.install;
     const prompt = this.#prompt;
     if (prompt) {
-      toasts.show(text.hint, Smartphone, {
-        sticky: true,
-        actions: [
-          { label: text.later, muted: true },
-          {
-            label: text.install,
-            onClick: () => {
-              this.#prompt = null;
-              void prompt.prompt();
-            },
-          },
-        ],
+      toasts.offer(text.hint, Smartphone, {
+        label: text.install,
+        onClick: () => {
+          this.#prompt = null;
+          // Rejects if the browser has already used or dropped the event.
+          prompt.prompt().catch((error: unknown) => {
+            console.error(error);
+          });
+        },
       });
     } else if (isIos()) {
       // Safari has no install prompt, only the Share menu.

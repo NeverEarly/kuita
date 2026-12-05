@@ -26,7 +26,8 @@ export async function startStorage(report: (problem: StorageProblem) => void): P
     ]);
     editor.restore({ history, settings, draft });
     reminder.restore(reminderRecord);
-    installHint.shown = installHintShown ?? false;
+    // `appinstalled` may already have fired while the database was opening.
+    installHint.shown ||= installHintShown ?? false;
   } catch (error) {
     console.error(error);
     report("unavailable");

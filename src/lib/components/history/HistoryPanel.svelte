@@ -125,7 +125,7 @@
             reminder.dismiss();
           }}
         >
-          {t.ui.backup.later}
+          {t.ui.later}
         </button>
       </div>
     {/if}

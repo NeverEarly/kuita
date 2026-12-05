@@ -56,6 +56,8 @@ export interface Locale {
     privacy: string;
     close: string;
     cancel: string;
+    /** Puts off a suggestion: install, update, backup. */
+    later: string;
 
     toolbar: {
       newReceipt: string;
@@ -67,8 +69,8 @@ export interface Locale {
     };
     status: { unsaved: string; unsavedHint: string; saved: string };
     storage: { unavailable: string; writeFailed: string };
-    install: { hint: string; iosHint: string; later: string; install: string; ok: string };
-    update: { available: string; later: string; reload: string };
+    install: { hint: string; iosHint: string; install: string; ok: string };
+    update: { available: string; reload: string };
     editing: (number: string) => string;
 
     fields: Record<RequiredField | ArtworkKind, string>;
@@ -167,7 +169,6 @@ export interface Locale {
       import: { label: string; hint: string };
       exported: (count: number) => string;
       reminder: (count: number) => string;
-      later: string;
       exportNow: string;
       importDone: string;
       added: string;

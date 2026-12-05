@@ -10,18 +10,21 @@ import { t } from "$lib/i18n";
 export function registerServiceWorker(): void {
   const update = registerSW({
     onNeedRefresh() {
-      const text = t.ui.update;
-      toasts.show(text.available, RefreshCw, {
-        sticky: true,
-        actions: [
-          { label: text.later, muted: true },
-          {
-            label: text.reload,
-            onClick: () => {
-              void update(true);
-            },
-          },
-        ],
+      toasts.offer(t.ui.update.available, RefreshCw, {
+        label: t.ui.update.reload,
+        onClick: () => {
+          void update();
+        },
+      });
+    },
+    onRegisteredSW(_url: string, registration: ServiceWorkerRegistration | undefined) {
+      if (!registration) return;
+      // An installed app is mostly resumed, not reloaded, so look for a new version then too.
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState !== "visible" || !navigator.onLine) return;
+        registration.update().catch((error: unknown) => {
+          console.error(error);
+        });
       });
     },
     onRegisterError(error: unknown) {

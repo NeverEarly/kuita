@@ -153,18 +153,11 @@ class AppState {
     if (!isNew) return;
     installHint.offer();
     if (!reminder.countNewReceipt()) return;
-    const text = t.ui.backup;
-    toasts.show(text.reminder(reminder.newSinceExport), Archive, {
-      sticky: true,
-      actions: [
-        { label: text.later, muted: true },
-        {
-          label: text.exportNow,
-          onClick: () => {
-            this.exportBackup();
-          },
-        },
-      ],
+    toasts.offer(t.ui.backup.reminder(reminder.newSinceExport), Archive, {
+      label: t.ui.backup.exportNow,
+      onClick: () => {
+        this.exportBackup();
+      },
     });
   }
 
