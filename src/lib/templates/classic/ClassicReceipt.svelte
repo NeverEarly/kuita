@@ -127,11 +127,12 @@
   width={VIEW.width}
   height={VIEW.height}
 >
+  <!-- The paper ends under the outer frame line, so no light edge shows outside it (K7). -->
   <rect
-    x={FRAME.x}
-    y={FRAME.y}
-    width={FRAME.right - FRAME.x}
-    height={FRAME.bottom - FRAME.y}
+    x={FRAME.x + 3}
+    y={FRAME.y + 3}
+    width={FRAME.right - FRAME.x - 6}
+    height={FRAME.bottom - FRAME.y - 6}
     fill={palette.paper}
   />
   {#if variant.strip === "caption"}
