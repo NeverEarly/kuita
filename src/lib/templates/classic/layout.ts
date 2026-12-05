@@ -36,5 +36,8 @@ export const LAYOUT = {
 } as const;
 
 /** Default centres of the movable artwork; the stamp sits behind and left of the signature. */
-export const SIGNATURE_CENTRE = { x: 1483, y: 681 } as const;
-export const STAMP_CENTRE = { x: 1397, y: 680 } as const;
+export const ARTWORK = {
+  signature: { x: 1483, y: 681 },
+  stamp: { x: 1397, y: 680 },
+  area: { x1: 220, y1: 70, x2: 1690, y2: 830 },
+} as const;

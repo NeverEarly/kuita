@@ -1,6 +1,9 @@
 import type { Component } from "svelte";
 
-/** A drawn signature (one SVG path) or an uploaded image with its natural size in receipt units. */
+/**
+ * A drawn signature (one SVG path) or an uploaded image, in receipt units.
+ * Both are centred on (0, 0), so any template can place them at its own anchor.
+ */
 export type Artwork =
   | { kind: "path"; d: string; width: number }
   | { kind: "image"; src: string; width: number; height: number };
@@ -40,8 +43,24 @@ export interface TemplateColor<ColorId extends string> {
   swatch: string;
 }
 
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/** Where a template puts the movable signature and stamp, in receipt units. */
+export interface ArtworkAnchors {
+  signature: Point;
+  stamp: Point;
+  /** Artwork centres stay inside this area when the user drags them. */
+  area: { x1: number; y1: number; x2: number; y2: number };
+}
+
 export interface TemplateDefinition<Id extends string, ColorId extends string> {
   id: Id;
   colors: readonly TemplateColor<ColorId>[];
   component: Component<ReceiptProps<ColorId>>;
+  /** The SVG viewBox every colour of the template uses. */
+  view: { x: number; y: number; width: number; height: number };
+  artwork: ArtworkAnchors;
 }

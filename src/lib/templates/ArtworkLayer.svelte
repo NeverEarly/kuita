@@ -12,10 +12,9 @@
 
   let { artwork, placement, cx, cy }: Props = $props();
 
-  // Scale around the default centre, then move by the user's offset.
+  // Artwork is centred on (0, 0): scale it, then move it to the anchor plus the user's offset.
   const transform = $derived(
-    `translate(${round1(cx + placement.dx)} ${round1(cy + placement.dy)}) ` +
-      `scale(${placement.scale}) translate(${-cx} ${-cy})`,
+    `translate(${round1(cx + placement.dx)} ${round1(cy + placement.dy)}) scale(${placement.scale})`,
   );
 </script>
 
@@ -32,8 +31,8 @@
   {:else}
     <image
       href={artwork.src}
-      x={round1(cx - artwork.width / 2)}
-      y={round1(cy - artwork.height / 2)}
+      x={round1(-artwork.width / 2)}
+      y={round1(-artwork.height / 2)}
       width={round1(artwork.width)}
       height={round1(artwork.height)}
     />

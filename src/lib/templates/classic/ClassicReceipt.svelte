@@ -7,7 +7,7 @@
   import CaptionStrip from "./CaptionStrip.svelte";
   import CrackleStrip from "./CrackleStrip.svelte";
   import Frame from "./Frame.svelte";
-  import { FRAME, LAYOUT as L, SIGNATURE_CENTRE, STAMP_CENTRE, VIEW } from "./layout";
+  import { ARTWORK, FRAME, LAYOUT as L, VIEW } from "./layout";
   import { CLASSIC_VARIANTS, type ClassicColorId } from "./variants";
 
   let { data, color }: ReceiptProps<ClassicColorId> = $props();
@@ -240,16 +240,16 @@
     <ArtworkLayer
       artwork={data.stamp}
       placement={data.stampPlacement}
-      cx={STAMP_CENTRE.x}
-      cy={STAMP_CENTRE.y}
+      cx={ARTWORK.stamp.x}
+      cy={ARTWORK.stamp.y}
     />
   {/if}
   {#if data.signature}
     <ArtworkLayer
       artwork={data.signature}
       placement={data.signaturePlacement}
-      cx={SIGNATURE_CENTRE.x}
-      cy={SIGNATURE_CENTRE.y}
+      cx={ARTWORK.signature.x}
+      cy={ARTWORK.signature.y}
     />
   {/if}
   <line
