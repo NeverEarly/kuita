@@ -136,8 +136,6 @@ export const id: Locale = {
     charCount: (length, max) => `${length}/${max}`,
 
     number: {
-      auto: "otomatis",
-      manual: "manual",
       useAuto: "Pakai otomatis",
       duplicate: "Nomor ini sudah dipakai kuitansi lain.",
       codeChanged: (code) => `Kode nomor diganti ke ${code} untuk kuitansi berikutnya.`,

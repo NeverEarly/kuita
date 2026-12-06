@@ -81,8 +81,6 @@ export interface Locale {
     charCount: (length: number, max: number) => string;
 
     number: {
-      auto: string;
-      manual: string;
       useAuto: string;
       duplicate: string;
       codeChanged: (code: string) => string;

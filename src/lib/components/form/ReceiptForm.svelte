@@ -73,7 +73,7 @@
     </div>
   {/if}
   <!-- Groups follow the receipt: header, payment, then the signing block. -->
-  <section class="grid grid-cols-[1fr_1.35fr] gap-2">
+  <section class="grid grid-cols-2 gap-2">
     <TextField key="title" class="font-semibold tracking-wide" />
     <NumberField />
   </section>
