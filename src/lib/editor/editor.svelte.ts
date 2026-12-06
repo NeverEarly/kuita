@@ -310,7 +310,7 @@ class Editor {
   setArtwork(kind: ArtworkKind, artwork: Artwork | null): void {
     this[kind] = artwork;
     this.setPlacement(kind, NO_OFFSET);
-    this.selectedArtwork = artwork ? kind : null;
+    if (this.selectedArtwork === kind) this.selectedArtwork = null;
   }
 
   placement(kind: ArtworkKind): Placement {
