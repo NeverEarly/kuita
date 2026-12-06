@@ -12,7 +12,15 @@ import {
 import { todayIso, dateParts } from "./dates";
 import type { BackupFile, MergeResult } from "$lib/export/backup-file";
 import { mergeReceipts } from "$lib/export/backup-file";
-import { editedCode, formatNumber, nextSequence, numberCode } from "./numbering";
+import {
+  editedCode,
+  formatNumber,
+  isValidCode,
+  nextSequence,
+  normalizeNumber,
+  parseNumber,
+  usesSequence,
+} from "./numbering";
 import { newestFirst } from "./rules";
 
 export const REQUIRED_FIELDS: readonly RequiredField[] = [
@@ -89,6 +97,14 @@ export interface EditorDraft {
 export interface CodeChange {
   code: string;
   previous: string;
+  /** The form it was made in; undoing it does nothing once another receipt is open. */
+  formId: number;
+}
+
+/** The code segment of a number, when it is one the number field could use. */
+function usableCode(number: string): string | null {
+  const code = parseNumber(number)?.code ?? "";
+  return isValidCode(code) ? code : null;
 }
 
 /** State of the receipt being edited, plus the saved receipts it is numbered against. */
@@ -129,6 +145,10 @@ class Editor {
 
   /** Code typed in the number field, applied when the field is committed. */
   #pendingCode: string | null = null;
+  /** Code typed into the open saved receipt since it was loaded; it shows that one (U28). */
+  #ownCode: string | null = null;
+  /** Changes whenever another receipt is loaded into the form. */
+  #formId = 0;
   #baseline = $state.raw<Baseline>({ text: "", signature: null, stamp: null });
 
   readonly template = $derived(templateById[this.templateId]);
@@ -150,11 +170,9 @@ class Editor {
       this.stamp !== this.#baseline.stamp,
   );
 
-  /** A manual number that another saved receipt already uses (U2). */
+  /** A number that another saved receipt already uses (U2). */
   readonly duplicateNumber = $derived(
-    !this.numberAuto &&
-      this.form.number.trim() !== "" &&
-      this.#numberTaken(this.form.number.trim()),
+    normalizeNumber(this.form.number) !== "" && this.#numberTaken(this.form.number),
   );
 
   constructor() {
@@ -190,6 +208,7 @@ class Editor {
       this.editingId = this.history.some((entry) => entry.id === draft.editingId)
         ? draft.editingId
         : null;
+      this.#ownCode = this.editingId ? usableCode(draft.form.number) : null;
       this.signature = draft.signature;
       this.signaturePlacement = draft.signaturePlacement;
       this.stamp = draft.stamp;
@@ -237,6 +256,8 @@ class Editor {
     };
     this.numberAuto = true;
     this.#pendingCode = null;
+    this.#ownCode = null;
+    this.#formId++;
     this.editingId = null;
     this.invalid.clear();
     this.selectedArtwork = null;
@@ -284,20 +305,29 @@ class Editor {
     this.#pendingCode = code;
   }
 
-  /** Applies a code typed in the number field. An empty code keeps the old one. */
+  /**
+   * Applies a code typed in the number field. An empty code, or one too long for the field,
+   * keeps the old one.
+   */
   commitNumber(): CodeChange | null {
     const code = this.#pendingCode;
     this.#pendingCode = null;
     if (!this.numberAuto || code === null) return null;
+    const usable = isValidCode(code);
+    if (usable && this.editingId) this.#ownCode = code;
     const previous = this.code;
-    const changed = code !== "" && code !== previous;
+    const changed = usable && code !== previous;
     if (changed) this.code = code;
     this.#recomputeNumber();
-    return changed ? { code, previous } : null;
+    return changed ? { code, previous, formId: this.#formId } : null;
   }
 
-  /** "Hanya untuk ini": this number keeps the new code as a manual number; the old code returns. */
+  /**
+   * "Hanya untuk ini": this number keeps the new code as a manual number; the old code returns.
+   * Does nothing once another receipt is open or the code was changed again.
+   */
   keepCodeForThisOnly(change: CodeChange): void {
+    if (change.formId !== this.#formId || change.code !== this.code) return;
     this.code = change.previous;
     this.numberAuto = false;
   }
@@ -346,6 +376,8 @@ class Editor {
     this.stampPlacement = entry.stampPlacement;
     this.editingId = entry.id;
     this.#pendingCode = null;
+    this.#ownCode = null;
+    this.#formId++;
     this.invalid.clear();
     this.selectedArtwork = null;
     this.#markClean();
@@ -390,6 +422,8 @@ class Editor {
     // An unchanged receipt keeps its updatedAt, so it cannot win a backup merge over a
     // newer edit made on another device.
     if (existing && !this.dirty) return false;
+    // A typed number is kept as it reads, so equal-looking numbers compare equal (U2).
+    if (!this.numberAuto) this.form.number = normalizeNumber(this.form.number);
     const now = Date.now();
     const fields = {
       ...$state.snapshot(this.form),
@@ -426,25 +460,28 @@ class Editor {
     const { year, month } = dateParts(this.form.date);
     const entry = this.editing;
     // K11.4: an opened automatic receipt keeps its sequence unless its year changes.
-    const keep =
-      entry?.numberAuto && entry.sequence !== null && dateParts(entry.date).year === year
-        ? entry.sequence
-        : null;
-    if (keep !== null) {
-      // It also keeps the code it shows: a code change applies to later receipts (U28).
-      this.sequence = keep;
-      const code = numberCode(this.form.number) || this.code;
-      this.form.number = formatNumber(keep, code, year, month);
+    if (entry?.numberAuto && entry.sequence !== null && dateParts(entry.date).year === year) {
+      // It also keeps its own code: a code change applies to later receipts (U28).
+      this.sequence = entry.sequence;
+      const code = this.#ownCode ?? usableCode(entry.number) ?? this.code;
+      this.form.number = formatNumber(entry.sequence, code, year, month);
       return;
     }
+    const others = this.#others();
     this.sequence = nextSequence(this.counters[year] ?? 0, (sequence) =>
-      this.#numberTaken(formatNumber(sequence, this.code, year, month)),
+      others.some((other) => usesSequence(other.number, sequence, year)),
     );
     this.form.number = formatNumber(this.sequence, this.code, year, month);
   }
 
   #numberTaken(number: string): boolean {
-    return this.history.some((entry) => entry.id !== this.editingId && entry.number === number);
+    const key = normalizeNumber(number);
+    return this.#others().some((entry) => normalizeNumber(entry.number) === key);
+  }
+
+  /** Saved receipts other than the open one. */
+  #others(): SavedReceipt[] {
+    return this.history.filter((entry) => entry.id !== this.editingId);
   }
 
   #snapshot(): string {

@@ -63,10 +63,10 @@ describe("parseBackup", () => {
   });
 
   it("rejects a code the number field could not hold", () => {
-    for (const code of ["", " KUI", "A/B", "X".repeat(20)]) {
+    for (const code of ["", " KUI", "A/B", "X".repeat(17)]) {
       expect(parseBackup(fileText([], { code }), DESIGNS)).toBeNull();
     }
-    expect(parseBackup(fileText([], { code: "X".repeat(19) }), DESIGNS)).not.toBeNull();
+    expect(parseBackup(fileText([], { code: "X".repeat(16) }), DESIGNS)).not.toBeNull();
   });
 
   it("rejects a file that repeats a receipt id", () => {
@@ -112,7 +112,7 @@ describe("parseBackup", () => {
   });
 
   it("accepts a leap day and an automatic number longer than the field", () => {
-    const leap = receipt({ date: "2028-02-29", number: "1000/ABCDEFGHIJKLMNOPQRS/VIII/2028" });
+    const leap = receipt({ date: "2028-02-29", number: "1000/ABCDEFGHIJKLMNOP/VIII/2028" });
     expect(parseBackup(fileText([leap]), DESIGNS)?.receipts).toEqual([leap]);
   });
 
@@ -166,8 +166,9 @@ describe("mergeReceipts", () => {
     const result = mergeReceipts(local, [
       receipt({ id: "b", from: "Lain" }),
       receipt({ id: "c", number: "002/KUI/XII/2026" }),
+      receipt({ id: "d", number: " 001/KUI/XII/2026 ", numberAuto: false, sequence: null }),
     ]);
-    expect(result.history).toHaveLength(3);
-    expect(result.numberClashes).toBe(1);
+    expect(result.history).toHaveLength(4);
+    expect(result.numberClashes).toBe(2);
   });
 });

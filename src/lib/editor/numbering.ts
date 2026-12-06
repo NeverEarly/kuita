@@ -14,8 +14,11 @@ export function formatNumber(sequence: number, code: string, year: number, month
   return `${padSequence(sequence)}/${code}/${romanMonth(month)}/${year}`;
 }
 
-/** Longest code the number field can hold: its other parts are at least "000//I/0000". */
-const MAX_CODE_LENGTH = LIMITS.number - "000//I/0000".length;
+/**
+ * Longest code that keeps every automatic number with a three-digit sequence within the number
+ * field, whatever the month: the other parts are at most "000//VIII/0000".
+ */
+const MAX_CODE_LENGTH = LIMITS.number - "000//VIII/0000".length;
 
 /** A code the number field could have produced: trimmed, not empty, without "/", and fitting. */
 export function isValidCode(code: string): boolean {
@@ -24,20 +27,38 @@ export function isValidCode(code: string): boolean {
   );
 }
 
+/** The form a number is compared in, so numbers that look the same count as the same (U2). */
+export const normalizeNumber = (number: string): string => number.trim();
+
+/** The segments of a number in the K4 shape, each trimmed, or null for any other number. */
+export function parseNumber(
+  number: string,
+): { sequence: string; code: string; month: string; year: string } | null {
+  const parts = number.split("/").map((part) => part.trim());
+  if (parts.length !== 4) return null;
+  const [sequence = "", code = "", month = "", year = ""] = parts;
+  return { sequence, code, month, year };
+}
+
+/** True when a number in the K4 shape uses this sequence in this year, whatever its code (K11.4). */
+export function usesSequence(number: string, sequence: number, year: number): boolean {
+  const parts = parseNumber(number);
+  return (
+    parts !== null &&
+    /^\d+$/.test(parts.sequence) &&
+    Number(parts.sequence) === sequence &&
+    parts.year === String(year)
+  );
+}
+
 /**
  * The next free sequence for a year: one above the highest saved one (deleted numbers are
- * not reused, U1), skipping numbers that are already taken, for example typed by hand (U2).
+ * not reused, U1), skipping sequences that are already taken, for example typed by hand (U2).
  */
 export function nextSequence(lastSequence: number, isTaken: (sequence: number) => boolean): number {
   let sequence = lastSequence + 1;
   while (isTaken(sequence)) sequence++;
   return sequence;
-}
-
-/** The code segment of a number in the K4 shape, or null for any other number. */
-export function numberCode(number: string): string | null {
-  const parts = number.split("/");
-  return parts.length === 4 ? (parts[1] ?? null) : null;
 }
 
 /**
@@ -50,10 +71,11 @@ export function editedCode(
   year: number,
   month: number,
 ): string | null {
-  const parts = typed.split("/").map((part) => part.trim());
-  if (parts.length !== 4) return null;
-  const [seq, code = "", roman, yearText] = parts;
+  const parts = parseNumber(typed);
   const same =
-    seq === padSequence(sequence) && roman === romanMonth(month) && yearText === String(year);
-  return same ? code : null;
+    parts !== null &&
+    parts.sequence === padSequence(sequence) &&
+    parts.month === romanMonth(month) &&
+    parts.year === String(year);
+  return same ? parts.code : null;
 }

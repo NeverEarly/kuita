@@ -5,7 +5,7 @@
 
 import { isIsoDate } from "$lib/editor/dates";
 import type { SavedReceipt } from "$lib/editor/editor.svelte";
-import { isValidCode } from "$lib/editor/numbering";
+import { isValidCode, normalizeNumber } from "$lib/editor/numbering";
 import { LIMITS, newestFirst } from "$lib/editor/rules";
 import { clampPlacement, type ColorId, type TemplateId } from "$lib/templates";
 import type { ArtworkAnchors, Point } from "$lib/templates/types";
@@ -117,9 +117,13 @@ export function mergeReceipts(
   }
   const history = [...byId.values()].sort(newestFirst);
   const uses = new Map<string, number>();
-  for (const { number } of history) uses.set(number, (uses.get(number) ?? 0) + 1);
+  for (const { number } of history) {
+    const key = normalizeNumber(number);
+    uses.set(key, (uses.get(key) ?? 0) + 1);
+  }
   const numberClashes = history.filter(
-    ({ id, number }) => (added.has(id) || replaced.has(id)) && (uses.get(number) ?? 0) > 1,
+    ({ id, number }) =>
+      (added.has(id) || replaced.has(id)) && (uses.get(normalizeNumber(number)) ?? 0) > 1,
   ).length;
   return { history, added, replaced, skipped, numberClashes };
 }
